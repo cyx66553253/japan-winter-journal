@@ -35,14 +35,14 @@ const flightGroups = [
     direction: "抵达东京",
     flights: [
       {
-        airline: "大湾区航空", number: "HB320", depart: "09:05", arrive: "14:10",
-        origin: "HKG", destination: "NRT", departureTerminal: "T2 值机 · T1 登机", arrivalTerminal: "T2 航站楼",
-        theme: "gba"
-      },
-      {
         airline: "ANA", number: "NH802", depart: "06:35", arrive: "14:30",
         origin: "SIN", destination: "NRT", departureTerminal: "T2 航站楼", arrivalTerminal: "T1 南翼",
         theme: "ana"
+      },
+      {
+        airline: "大湾区航空", number: "HB320", depart: "09:05", arrive: "14:10",
+        origin: "HKG", destination: "NRT", departureTerminal: "T2 值机 · T1 登机", arrivalTerminal: "T2 航站楼",
+        theme: "gba"
       }
     ]
   },
@@ -164,18 +164,66 @@ const shinagawaOdawaraSchedule = {
 };
 
 const tripCityReadings = { 东京: "とうきょう", 箱根: "はこね", 热海: "あたみ" };
+const tokyoArrivalFlightGroup = flightGroups.find((group) => group.date === "2026-11-29");
+const naritaTokyoSchedule = {
+  date: tokyoArrivalFlightGroup.date,
+  origin: "成田机场 T1",
+  destination: "东京",
+  service: "成田特快",
+  departureWindow: ["15:00", "17:00"],
+  source: "https://timetables.jreast.co.jp/2612/timetable/tt1130/1130021.html",
+  usualPlatform: 1,
+  trains: [
+    ["N’EX 12", "10:15", "11:14"],
+    ["N’EX 14", "10:45", "11:44"],
+    ["N’EX 16", "11:14", "12:14"],
+    ["N’EX 18", "11:44", "12:44"],
+    ["N’EX 20", "12:20", "13:15"],
+    ["N’EX 22", "12:45", "13:45"],
+    ["N’EX 24", "13:14", "14:15"],
+    ["N’EX 26", "13:44", "14:45"],
+    ["N’EX 28", "14:20", "15:15"],
+    ["N’EX 30", "14:45", "15:45"],
+    ["N’EX 32", "15:14", "16:14"],
+    ["N’EX 34", "15:44", "16:45"],
+    ["N’EX 36", "16:19", "17:18"],
+    ["N’EX 38", "16:44", "17:45"],
+    ["N’EX 40", "17:16", "18:18"],
+    ["N’EX 42", "17:45", "18:48"]
+  ]
+};
 
 const tripDays = [
   {
-    date: "2026-11-29",
+    date: tokyoArrivalFlightGroup.date,
     city: "东京",
     cover: "tokyo-station",
     stay: stays.tokyoStation,
-    plans: [{
-      time: "18:00", place: "SUSHI YOSHIKAWA EBISU", category: "dining",
-      mapName: "鮨よしかわ 恵比寿",
-      address: "東京都渋谷区恵比寿1-6-3 ゼネラル恵比寿イースト1階"
-    }]
+    plans: [
+      ...tokyoArrivalFlightGroup.flights.map((flight) => ({
+        time: flight.arrive, place: `${flight.airline} ${flight.number} · 抵达成田`, category: "flight",
+        note: `${flight.arrivalTerminal} · 入境取行李`
+      })).sort((a, b) => a.time.localeCompare(b.time)),
+      {
+        time: "15:25", place: "成田机场 T1 · 会合（预计）", category: "train",
+        note: "在 T1 中央楼 B1 的 JR 售票处（闸机外）碰面 · 从 T2 一楼 8 或 18 号站搭免费接驳车，约 10 分钟到 T1"
+      },
+      {
+        time: "15:44", place: "成田特快", category: "train",
+        note: `N’EX 34 号 · T1 通常 ${naritaTokyoSchedule.usualPlatform} 号站台`,
+        schedule: naritaTokyoSchedule
+      },
+      {
+        time: "16:45", place: "东京站 · 步行去酒店", category: "train",
+        note: "从八重洲北口出站"
+      },
+      { time: "17:15", place: "酒店出发 · JR 山手线", category: "train" },
+      {
+        time: "18:00", place: "SUSHI YOSHIKAWA EBISU", category: "dining",
+        mapName: "鮨よしかわ 恵比寿",
+        address: "東京都渋谷区恵比寿1-6-3 ゼネラル恵比寿イースト1階"
+      }
+    ]
   },
   {
     date: "2026-11-30",
@@ -275,7 +323,7 @@ const tripDays = [
     cover: "tokyo-departure",
     preFlightPlans: [
       {
-        time: "11:00", place: "Hotel Niwa Tokyo · 退房出发", category: "taxi",
+        time: "11:00", place: "Hotel Niwa Tokyo · 出租车出发", category: "taxi",
         note: "出租车前往京成上野站 · 约 15 分钟"
       },
       {

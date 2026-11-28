@@ -487,17 +487,19 @@ function openTrainSchedule(schedule, plannedDeparture) {
   trainScheduleDialog.querySelector("h2").textContent = `${schedule.origin} → ${schedule.destination}`;
   const date = formatDate(schedule.date).replace("日周", "日 周");
   trainScheduleDialog.querySelector("#trainScheduleDate").textContent = `${schedule.date.slice(0, 4)}年${date} · 日本时间`;
+  trainScheduleDialog.querySelector(".train-schedule-service").textContent = schedule.service ?? "新干线";
   trainScheduleDialog.querySelector(".train-schedule-platform").textContent = `${schedule.origin}站台`;
   trainScheduleDialog.querySelector(".train-schedule-source").href = schedule.source;
 
   const [firstDeparture, lastDeparture] = schedule.departureWindow;
   const trains = schedule.trains.filter(([, departure]) => departure >= firstDeparture && departure <= lastDeparture);
+  const unlistedPlatform = schedule.usualPlatform ? `通常 ${schedule.usualPlatform} 号` : "—";
   body.replaceChildren(...trains.map(([name, departure, arrival, platform]) => {
     const row = document.createElement("tr");
     row.insertCell().textContent = name;
     row.cells[0].lang = "ja";
     row.insertCell().textContent = departure;
-    row.insertCell().textContent = platform ? `${platform} 号` : "—";
+    row.insertCell().textContent = platform ? `${platform} 号` : unlistedPlatform;
     row.insertCell().textContent = arrival;
     row.classList.toggle("is-planned", departure === plannedDeparture);
     return row;
@@ -545,10 +547,11 @@ function createPlanRow(plan) {
     row.classList.add("plan-row--with-action");
     row.append(createMapLink(plan.place, query));
   } else if (plan.schedule) {
+    const { origin, destination, service = "新干线" } = plan.schedule;
     const button = document.createElement("button");
     button.type = "button";
     button.className = "plan-action train-schedule-button";
-    button.setAttribute("aria-label", `查看${plan.schedule.origin}到${plan.schedule.destination}的新干线班次`);
+    button.setAttribute("aria-label", `查看${origin}到${destination}的${service}班次`);
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-controls", "trainSchedule");
     button.append(itineraryIcons.querySelector('[data-category="shinkansen"]').cloneNode(true));
