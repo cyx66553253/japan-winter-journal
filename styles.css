@@ -678,6 +678,63 @@ details[open] > .explore-section-summary::after {
 }
 .plan-title, .plan-address { grid-column: 3; overflow-wrap: anywhere; }
 .plan-title { font-size: 14px; font-weight: 600; }
+.plan-title-shimmer {
+  position: relative;
+  display: inline-block;
+  color: #443080;
+  white-space: nowrap;
+}
+.plan-title-shimmer::before,
+.plan-title-shimmer::after {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #6b50b9;
+  clip-path: polygon(50% 0, 64% 34%, 100% 50%, 64% 66%, 50% 100%, 36% 66%, 0 50%, 36% 34%);
+  opacity: .65;
+  transform: rotate(12deg) scale(.72);
+  pointer-events: none;
+  content: "";
+}
+.plan-title-shimmer::before {
+  bottom: -.08em;
+  left: -.3em;
+  background: #2585be;
+}
+.plan-title-shimmer::after { top: -.18em; right: -.32em; }
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .plan-title-shimmer {
+    background-image:
+      linear-gradient(112deg, transparent 42%, rgb(203 234 255 / .45) 50%, transparent 58%),
+      linear-gradient(90deg, #b12e5e, #a54e12 20%, #856300 36%, #177558 54%, #245bb0 74%, #7436aa);
+    background-size: 380% 100%, 100% 100%;
+    background-position: 100% 50%, 0 50%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .plan-title-shimmer { animation: plan-title-sweep 5.2s ease-in-out infinite; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plan-title-shimmer::before,
+  .plan-title-shimmer::after { animation: plan-title-sparkle 5.2s ease-in-out infinite; }
+  .plan-title-shimmer::after { animation-delay: .4s; }
+}
+
+@keyframes plan-title-sweep {
+  0%, 6% { background-position: 100% 50%, 0 50%; }
+  32%, 100% { background-position: 0% 50%, 0 50%; }
+}
+@keyframes plan-title-sparkle {
+  0%, 13%, 34%, 100% { opacity: .65; transform: rotate(12deg) scale(.72); }
+  22% { opacity: 1; transform: rotate(40deg) scale(1.35); }
+}
+
 .plan-address { color: var(--muted); font-size: 12px; line-height: 1.45; white-space: pre-line; }
 .plan-row--with-action { grid-template-columns: max-content 17px minmax(0, 1fr) 44px; padding-block: 7px; }
 .plan-row > .plan-action { grid-column: 4; grid-row: 1 / span 2; }

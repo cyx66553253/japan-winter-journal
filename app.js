@@ -542,7 +542,19 @@ function createPlanRow(plan) {
 
   const title = document.createElement("strong");
   title.className = "plan-title";
-  title.textContent = plan.place;
+  const shimmerStart = plan.titleShimmer ? plan.place.indexOf(plan.titleShimmer) : -1;
+  if (shimmerStart >= 0) {
+    const shimmer = document.createElement("span");
+    shimmer.className = "plan-title-shimmer";
+    shimmer.textContent = plan.titleShimmer;
+    title.append(
+      plan.place.slice(0, shimmerStart),
+      shimmer,
+      plan.place.slice(shimmerStart + plan.titleShimmer.length)
+    );
+  } else {
+    title.textContent = plan.place;
+  }
   if (plan.lang) title.lang = plan.lang;
   row.append(title);
 

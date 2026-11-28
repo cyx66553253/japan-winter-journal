@@ -310,12 +310,14 @@ const tripDays = [
       },
       {
         time: "16:30", place: "东京巨蛋", category: "concert",
-        note: "YOASOBI 演唱会到场",
+        note: "YOASOBI 演唱会到场 · 15:30 开放入场",
         address: "東京都文京区後楽1-3-61",
         mapQuery: "東京ドーム 東京都文京区後楽1-3-61"
       },
       {
-        time: "18:00", place: "YOASOBI 巡回演唱会「超惑星」", category: "concert", note: "演出开场"
+        time: "18:00", place: "YOASOBI 巡回演唱会「超惑星」", category: "concert",
+        titleShimmer: "超惑星",
+        note: "演出开场 · 两人均须出示护照原件"
       }
     ]
   },
