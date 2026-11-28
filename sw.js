@@ -1,17 +1,19 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v56";
+const CACHE_NAME = CACHE_PREFIX + "v66";
+const EXPLORE_PHOTO_PREFIX = new URL("./assets/explore-", self.location.href).pathname;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=54",
-  "./app.js?v=55",
-  "./trip-data.js?v=56",
+  "./styles.css?v=66",
+  "./app.js?v=66",
+  "./trip-data.js?v=65",
   "./manifest.webmanifest?v=56",
   "./assets/lucky-globe-180.png?v=56",
   "./assets/lucky-globe-192.png?v=56",
   "./assets/lucky-globe-512.png?v=56",
   "./assets/lucky-run.png?v=40",
   "./assets/snow-family.png?v=46",
+  "./assets/japan-winter-home.jpg",
   "./assets/google-maps-pin.png",
   "./assets/rounded-sc-400.woff2",
   "./assets/rounded-sc-500.woff2",
@@ -43,7 +45,22 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (request.destination === "image" && url.pathname.startsWith(EXPLORE_PHOTO_PREFIX)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const saved = await cache.match(request);
+      if (saved) return saved;
+      const response = await fetch(request);
+      if (response.ok) {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })());
+    return;
+  }
 
   event.respondWith((async () => {
     try {

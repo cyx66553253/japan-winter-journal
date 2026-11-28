@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest?v=56">
     <link rel="icon" href="./assets/lucky-globe-192.png?v=56" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=56" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=54">
+    <link rel="stylesheet" href="./styles.css?v=66">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -28,7 +28,36 @@
     </header>
 
     <main class="page" tabindex="0">
-      <section id="home" aria-label="首页"></section>
+      <section id="home" aria-label="首页">
+        <header class="home-hero">
+          <img class="home-hero-image" src="./assets/japan-winter-home.jpg" alt="" width="1280" height="720" fetchpriority="high">
+          <p class="home-hero-date">2026 年 12 月</p>
+          <h1>日本之旅</h1>
+          <p class="home-hero-route">东京 · 箱根 · 热海</p>
+        </header>
+        <h2 class="home-section-title" id="homeUpcomingTitle">接下来</h2>
+        <ol class="home-plan-list" id="homePlanList" aria-labelledby="homeUpcomingTitle"></ol>
+        <p class="home-empty" id="homeEmpty" hidden>暂无后续行程</p>
+        <section class="home-explore" aria-labelledby="homeExploreTitle">
+          <h2 class="home-section-title" id="homeExploreTitle">探索周边</h2>
+          <div class="explore-list" id="exploreList"></div>
+        </section>
+      </section>
+
+      <section id="explore" aria-labelledby="exploreTitle" tabindex="-1" hidden>
+        <a class="explore-back" href="#home">返回首页</a>
+        <header class="home-hero explore-hero">
+          <img class="home-hero-image" id="exploreHeroImage" alt="" width="1200" height="800">
+          <p class="home-hero-date" id="exploreDates"></p>
+          <h1 id="exploreTitle"></h1>
+          <p class="home-hero-route" id="exploreSummary"></p>
+        </header>
+        <section class="explore-route" aria-labelledby="exploreRouteTitle">
+          <h2 class="home-section-title" id="exploreRouteTitle">推荐安排</h2>
+          <ul id="exploreRouteList"></ul>
+        </section>
+        <div id="exploreGroups"></div>
+      </section>
 
       <section id="itinerary" aria-label="行程" hidden>
         <div class="trip-progress">
@@ -118,6 +147,56 @@
         信息来源：<a class="train-schedule-source" target="_blank" rel="noopener noreferrer">JR 东日本时刻表</a>
       </footer>
     </dialog>
+
+    <template id="exploreBannerTemplate">
+      <a class="explore-banner">
+        <img alt="" width="1200" height="800" loading="lazy">
+        <span class="explore-banner-copy">
+          <span class="explore-banner-region"></span>
+          <strong></strong>
+          <span class="explore-banner-summary"></span>
+        </span>
+        <span class="explore-banner-arrow" aria-hidden="true"></span>
+      </a>
+    </template>
+
+    <template id="exploreSpotTemplate">
+      <article class="explore-spot">
+        <header class="explore-spot-heading">
+          <div>
+            <h3></h3>
+            <p class="explore-spot-local" lang="ja"></p>
+          </div>
+        </header>
+        <div class="explore-spot-meta">
+          <span class="explore-spot-access"></span>
+          <span class="explore-spot-hours"></span>
+        </div>
+        <ul class="explore-spot-tags" aria-label="地点标签"></ul>
+        <p class="explore-spot-description"></p>
+        <p class="explore-spot-tip"></p>
+        <div class="explore-spot-photos" aria-label="地点照片" role="group"></div>
+      </article>
+    </template>
+
+    <template id="homePlanTemplate">
+      <li class="home-plan">
+        <div class="home-plan-main">
+          <div class="home-plan-when">
+            <time class="home-plan-time"></time>
+            <span class="home-plan-date"></span>
+          </div>
+          <div class="home-plan-activity">
+            <span class="home-plan-emblem" aria-hidden="true"></span>
+            <div>
+              <strong class="home-plan-heading"></strong>
+              <p class="home-plan-detail"></p>
+            </div>
+          </div>
+        </div>
+        <div class="home-plan-countdown"></div>
+      </li>
+    </template>
 
     <template id="dayTemplate">
       <details class="day-card">
@@ -240,7 +319,7 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=56" defer></script>
-    <script src="./app.js?v=55" defer></script>
+    <script src="./trip-data.js?v=65" defer></script>
+    <script src="./app.js?v=66" defer></script>
   </body>
 </html>

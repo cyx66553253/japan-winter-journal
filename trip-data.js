@@ -290,6 +290,413 @@ const tripDays = [
   }
 ];
 
+// Google Maps and Tabelog scores checked on 2026-11-28. The Google high-score label starts at 4.3.
+const exploreGuides = [
+  {
+    id: "hakone",
+    name: "箱根雪月花",
+    region: "箱根 · 强罗",
+    dates: "11 月 30 日–12 月 2 日",
+    summary: "山间散步 · 玻璃手作 · 豆腐炸排",
+    image: "./assets/hakone-ashi.jpg",
+    origin: "季の湯 雪月花 神奈川県足柄下郡箱根町強羅1300-34",
+    routes: [
+      ["11 月 30 日 · 傍晚到强罗", "从小田原进山后先入住。旅馆离强罗站约 1 分钟，放好行李就可以去泡汤。"],
+      ["12 月 1 日 · 强罗慢慢逛", "10:00 请前台预约次日出租车，11:00 去田村银胜亭吃午餐。下午留给雕刻之森，或者把强罗公园和玻璃手作排在一起。"],
+      ["晴天备选 · 大涌谷", "想看火山和富士山的话，12 月 1 日留半天给缆车。出门前看能见度和运行状态，12 月 2 日 11:00 要从旅馆出发去热海。"]
+    ],
+    groups: [
+      {
+        title: "餐饮",
+        spots: [
+          {
+            // 照片 1 https://www.hakonenavi.jp/wp-content/uploads/2018/01/spot_1253_img01.jpg
+            // 照片 2 https://www.hakonenavi.jp/wp-content/uploads/2018/01/spot_1253_img02.jpg
+            name: "田村银胜亭 本店",
+            photoId: "tamura", photoDescriptions: ["招牌豆腐炸排煮", "强罗本店"],
+            localName: "田むら銀かつ亭 本店",
+            address: "神奈川県足柄下郡箱根町強羅1300-739",
+            access: "步行约 2 分钟",
+            hours: "12/1 午餐 11:00–14:30 接待",
+            tags: [["google", "Google 4.1"], ["tabelog", "Tabelog 3.49 · 炸猪排百名店 2018"]],
+            description: "招牌是豆腐炸排煮。豆腐夹上肉末炸香，再用鸡蛋和高汤煮成一锅，搭配米饭。",
+            tip: "周二只做午餐，周三休息。想吃这家，可以 11:00 左右到店，午餐高峰要给排队留时间。",
+            // 箱根官方旅游信息 https://www.hakonenavi.jp/spot/1253
+            // 食べログ https://tabelog.com/kanagawa/A1410/A141001/14001492/
+            // 百名店选出记录 https://tabelog.com/cn/kanagawa/A1410/A141001/14001492/
+          },
+          {
+            // 照片 1 https://cdn.4travel.jp/img/thumbnails/imk/tips_pict/15/08/97/650x450_15089729.jpg?updated_at=1509977204
+            // 照片 2 https://tblg.k-img.com/restaurant/images/Rvw/330031/640x640_rect_3700875c32164553c34e28377ffa8cf1.jpg
+            name: "箱根饺子中心",
+            photoId: "gyoza", photoDescriptions: ["店里的煎饺", "饺子中心"],
+            localName: "餃子センター",
+            address: "神奈川県足柄下郡箱根町強羅1300-537",
+            access: "步行约 5 分钟",
+            hours: "12/1 午餐 11:30–14:30",
+            tags: [["google", "Google 4.1"], ["tabelog", "Tabelog 3.48"]],
+            description: "在旅馆和雕刻之森之间。可以点几种煎饺一起分着吃，店里也有水饺和定食。",
+            tip: "田村排得太久时可以改来这家。周三、周四通常休息，带一点现金。",
+            // 店铺官网 https://hakone-gyozacenter.com/
+            // 食べログ https://tabelog.com/kanagawa/A1410/A141001/14003374/
+          },
+          {
+            // 照片 1 https://coffeecamp-hakone.com/assets/img/02.jpg
+            // 照片 2 https://coffeecamp-hakone.com/assets/img/03.jpg
+            name: "COFFEE CAMP",
+            photoId: "coffee", photoDescriptions: ["店内一角", "咖啡与轻食"],
+            localName: "COFFEE CAMP",
+            address: "神奈川県足柄下郡箱根町強羅1320-261",
+            access: "强罗站旁 · 步行可到",
+            hours: "08:00 起营业",
+            tags: [["google-high", "Google 高分 4.4"], ["tabelog", "Tabelog 3.50"]],
+            description: "早上有咖啡和吐司，午间有三明治、意式烩饭。上山前想先坐一会儿，或退房前想买杯咖啡，这里最顺路。",
+            tip: "午餐和饮品各有最后点单时间，下午到店前先看官网。",
+            // 菜单与营业时间 https://coffeecamp-hakone.com/
+            // 食べログ https://tabelog.com/kanagawa/A1410/A141001/14082333/
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://www.bthjapan.com/img/hakone/bakery02.jpg
+            // 照片 2 https://www.bthjapan.com/img/hakone/coffe_vista01.jpg
+            name: "Bakery & Table 箱根",
+            localName: "ベーカリー＆テーブル 箱根",
+            address: "神奈川県足柄下郡箱根町元箱根9-1",
+            mode: "driving",
+            access: "出租车约 20–30 分钟",
+            hours: "面包店 09:00–17:00",
+            tags: [["google", "Google 4.1"], ["seasonal", "芦之湖畔咖啡"]],
+            photoId: "bakery", photoDescriptions: ["店内烘焙面包", "临湖用餐区"],
+            description: "元箱根港边的面包店。想吃点轻食，可以挑咖喱面包，再到临湖座位喝咖啡看船。",
+            tip: "可以和箱根神社同一天去。山区山路和湖边车流会影响用时，回程可请店家协助叫车。",
+            // 店铺营业与交通 https://www.bthjapan.com/hakone.php
+          }
+        ]
+      },
+      {
+        title: "体验",
+        spots: [
+          {
+            // 照片 1 https://www.hakone-oam.or.jp/mrmm/media/1366x0_topslides_10312606_103126062.jpg
+            // 照片 2 https://www.hakone-oam.or.jp/mrmm/media/1366x0_topslides_10312263_103122626.jpg
+            name: "雕刻之森美术馆",
+            photoId: "sculpture", photoDescriptions: ["户外雕塑园", "彩玻璃塔内部"],
+            localName: "彫刻の森美術館",
+            address: "神奈川県足柄下郡箱根町二ノ平1121",
+            access: "步行约 11–15 分钟",
+            hours: "09:00–17:00 · 16:30 停止入馆",
+            tags: [["google-high", "Google 高分 4.5"]],
+            description: "顺着山坡看户外雕塑，再进毕加索馆。晴天可以登彩玻璃塔看山，预留约 1.5–2 小时。少走路也可从强罗坐一站到雕刻之森站。",
+            tip: "儿童攀爬区「网之森」11 月 30 日至 12 月 4 日检修关闭。馆内其他区域可按正常开放安排。",
+            // 票价与开放时间 https://www.hakone-oam.or.jp/info/
+            // 网之森关闭公告 https://www.hakone-oam.or.jp/newstopics/important.cgi?id=12299715
+          },
+          {
+            // 照片 1 https://www.crafthouse.org/images/img-glassblowing.jpg
+            // 照片 2 https://www.crafthouse.org/images/img-pottery.jpg
+            name: "箱根 Craft House",
+            photoId: "craft", photoDescriptions: ["吹玻璃体验", "陶艺体验"],
+            localName: "箱根クラフトハウス",
+            address: "神奈川県足柄下郡箱根町強羅1300 箱根強羅公園内",
+            access: "步行约 5 分钟 · 公园内",
+            hours: "10:00 起 · 各项目截单时间不同",
+            tags: [["google-high", "Google 高分 4.8"]],
+            description: "可以一起做吹玻璃、陶艺或喷砂玻璃。想做能马上带走的小纪念品，可以先看喷砂项目，省去等待烧制或寄送。",
+            tip: "各项目年龄和交付方式不同。选定体验后看年龄说明并提前预约，园票和体验费分开。",
+            // 营业与入园信息 https://www.crafthouse.org/information.html
+            // 体验项目与预约 https://www.crafthouse.org/
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://www.hakone-garasunomori.jp/wp-content/uploads/2025/11/2025.11.07_1dx3_006-1-scaled.jpg
+            // 照片 2 https://www.hakone-garasunomori.jp/wp-content/uploads/2025/11/2025.11.01_1dx3_100.jpg
+            name: "箱根玻璃之森美术馆",
+            localName: "箱根ガラスの森美術館",
+            address: "神奈川県足柄下郡箱根町仙石原940-48",
+            mode: "transit",
+            access: "强罗站搭巴士 · 约 15–30 分钟",
+            hours: "10:00–17:30 · 17:00 停止入馆",
+            tags: [["google", "Google 4.2"], ["seasonal", "12 月 1 日起亮灯"]],
+            photoId: "glass", photoDescriptions: ["水晶圣诞树", "庭园冬日灯光（往年）"],
+            description: "仙石原的威尼斯玻璃美术馆。从庭园穿过水晶玻璃拱桥，再进馆看玻璃器物，下午可留下看圣诞灯饰。",
+            tip: "强罗站搭观光设施巡游巴士，在「俵石・箱根ガラスの森前」下车。12 月 1 日 16:00 起点灯，返程前看末班车。",
+            // 交通与开放时间 https://www.hakone.or.jp/541
+            // 圣诞活动 https://www.hakone-garasunomori.jp/garden/christmas/
+          }
+        ]
+      },
+      {
+        title: "风景",
+        spots: [
+          {
+            // 照片 1 https://www.hakonenavi.jp/gorapark/img/top_mv_poster.jpg
+            // 照片 2 https://www.hakonenavi.jp/gorapark/_wp/wp-content/uploads/2026/11/IMG_20261116_091114084.jpg
+            name: "强罗公园",
+            photoId: "gora", photoDescriptions: ["公园中央喷泉", "园内红叶"],
+            localName: "箱根強羅公園",
+            address: "神奈川県足柄下郡箱根町強羅1300",
+            access: "步行 4–5 分钟 · 上坡",
+            hours: "12 月 09:30–16:30 · 16:00 停止入园",
+            tags: [["google", "Google 4.1"]],
+            description: "从正门上坡到喷泉，再绕热带植物温室。冬天适合把温室和手作一起逛，园内有台阶，可以不用走完整圈。",
+            tip: "成人 ¥650，小学生及以下免费。从旅馆走正门方向更近。",
+            // 公园开放时间与门票 https://www.hakonenavi.jp/gorapark/intro/
+          },
+          {
+            // 照片 1 https://www.hakonenavi.jp/assets/img/hakone-ropeway_top/pt-charm01@2x.jpg
+            // 照片 2 https://www.hakonenavi.jp/assets/img/hakone-ropeway_top/pt-charm03@2x.jpg
+            name: "大涌谷空中缆车",
+            photoId: "volcano", photoDescriptions: ["箱根空中缆车", "大涌谷火山景观"],
+            localName: "大涌谷・箱根ロープウェイ",
+            address: "神奈川県足柄下郡箱根町強羅 早雲山駅",
+            mapName: "早雲山駅 箱根ロープウェイ 乗り場",
+            mode: "transit",
+            access: "强罗 → 早云山 → 大涌谷",
+            hours: "12 月缆车通常 09:00–16:15",
+            tags: [["google-high", "缆车站 Google 高分 4.4"]],
+            description: "从强罗坐登山电车的缆索线到早云山，再换空中缆车。看火山蒸气、吃黑鸡蛋，有能见度时再找富士山。往返加停留预留约 2–3 小时。",
+            tip: "地图先导到早云山换乘点。大风等情况会停运，出门前看官方运行信息。",
+            // 缆车时间与运行状态 https://www.hakonenavi.jp/hakone-ropeway/
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://visitkanagawa.jp/legacy-assets/img/news/photos/large/JVVNi0qA738q3T2jnFFrOCWWsTm34pdBBi5pSvkB-900x600.jpg
+            // 照片 2 https://img.cooljapan-videos.com/r/1200x799/files/article_images/5ed84c7dcbacf828f230f27c3c6347dc3bdb357f.jpg
+            name: "箱根神社与芦之湖",
+            localName: "箱根神社・芦ノ湖",
+            address: "神奈川県足柄下郡箱根町元箱根80-1",
+            mapName: "箱根神社",
+            mode: "driving",
+            access: "出租车约 20–35 分钟",
+            hours: "御守及御朱印 08:15–17:00",
+            tags: [["google-high", "神社 Google 高分 4.4"], ["seasonal", "湖畔鸟居"]],
+            photoId: "shrine", photoDescriptions: ["芦之湖上的平和鸟居", "林中的神社参道"],
+            description: "在杉树林里走一段参道，再到芦之湖边看红色鸟居。湖边可以一路散步到元箱根港。",
+            tip: "想和湖上鸟居合照时要给排队留时间。可以从湖岸远看，再走到港边喝咖啡。",
+            // 神社交通与参观信息 https://www.hakonenavi.jp/spot/1230
+          }
+        ]
+      }
+    ],
+    // 雪月花交通与周边 https://dormy-hotels.com/resort/hotels/setsugetsuka/access/
+    // 箱根游记（公开社区摘录） https://post.smzdm.com/p/aqkoxq0p/
+  },
+  {
+    id: "atami",
+    name: "热海古屋旅馆",
+    region: "热海 · 银座海岸",
+    dates: "12 月 2 日–12 月 4 日",
+    summary: "海边日落 · 日式洋馆 · 梅园红叶",
+    image: "./assets/atami-coast.jpg",
+    origin: "古屋旅館 静岡県熱海市東海岸町5-24",
+    routes: [
+      ["12 月 2 日 · 入住前后看海", "中午到热海，可先在银座吃点东西、去海边走走。想看 MOA 美术馆就放在今天下午，它周四休馆。"],
+      ["12 月 3 日 · 神社、银座和红叶", "10:00 请前台预约次日出租车。随后去来宫神社，午饭回银座吃海鲜。下午到梅园看红叶，想看亮灯可以待到 16:30。"],
+      ["下雨备选 · 起云阁", "12 月 3 日可改逛起云阁的日式房间和洋馆，回来吃栗子甜点。12 月 4 日 11:00 离开旅馆，早上想再走一段就去海边。"]
+    ],
+    groups: [
+      {
+        title: "餐饮",
+        spots: [
+          {
+            // 照片 1 https://s.eximg.jp/exnews/feed/Mogumogunews/Mogumogunews_0185_1.jpg
+            // 照片 2 https://www.osakana-atami.com/images/item/dinner_don02.png
+            name: "热海银座海鲜食堂",
+            photoId: "osakana", photoDescriptions: ["银座本店", "店里的海鲜丼"],
+            localName: "熱海銀座 おさかな食堂",
+            address: "静岡県熱海市銀座町8-8",
+            access: "步行几分钟 · 银座商店街",
+            hours: "午餐 11:00–15:00 · 最后点单 14:30",
+            tags: [["google", "Google 3.5"], ["tabelog", "Tabelog 3.49"]],
+            description: "这里是银座本店，午餐主打海鲜丼，菜单也有熟食。下午去梅园前想坐下来吃一顿，可以安排在 12 月 3 日。",
+            tip: "店铺有不定休，午间早点到。附近的釜鹤和食店按常规周三及第一周四休息，正好撞上这两天。",
+            // 店铺官网 https://www.osakana-atami.com/
+            // 食べログ https://tabelog.com/shizuoka/A2205/A220502/22035141/
+            // 釜鹤营业日 https://www.kamaturu.co.jp/kamaturuwasyoku/index.html
+          },
+          {
+            // 照片 1 https://2nd.atami-purin.com/images/top/productimg_atami.jpg
+            // 照片 2 https://2nd.atami-purin.com/images/top/shopimg.jpg
+            name: "热海布丁 Café 2nd",
+            photoId: "pudding", photoDescriptions: ["经典焦糖布丁", "澡堂风格店内"],
+            localName: "熱海プリン カフェ2nd",
+            address: "静岡県熱海市銀座町10-22",
+            access: "步行约 3 分钟",
+            hours: "通常 10:00–18:00",
+            tags: [["google", "Google 4.1"], ["tabelog", "Tabelog 3.55"]],
+            description: "银座店把座位做成日式澡堂的样子。经典焦糖布丁适合第一次试，天气好可以外带到海边。",
+            tip: "认准「カフェ2nd」。从旅馆去这家更顺路，热海站旁还有另一间店。",
+            // 店铺与菜单 https://2nd.atami-purin.com/
+            // 食べログ https://tabelog.com/shizuoka/A2205/A220502/22033441/
+          },
+          {
+            // 照片 1 https://aim-e.com/UPFILE/SHOP/brand_00005_5_20240331170610.jpg
+            // 照片 2 https://aim-e.com/UPFILE/SHOP/brand_00005_3_20240331170610.jpg
+            name: "和栗菓子 kiito 生糸",
+            photoId: "kiito", photoDescriptions: ["和栗蒙布朗", "银座店面"],
+            localName: "和栗菓子 kiito-生糸-",
+            address: "静岡県熱海市銀座町8-9",
+            access: "步行几分钟 · 银座商店街",
+            hours: "通常 10:00–17:00 · 堂食最后点单 15:30",
+            tags: [["google-high", "Google 高分 4.4"], ["tabelog", "Tabelog 3.54"]],
+            description: "古屋旅馆参与创办的和栗甜品店。可以看栗泥现挤成细丝，配一杯静冈茶，适合下午在银座停一下。",
+            tip: "要坐下来吃，尽量把甜点放到 15:30 前。部分套餐可以在食べログ查看预约。",
+            // 店铺营业信息 https://aim-e.com/brand_info.php?id=5
+            // 食べログ https://tabelog.com/shizuoka/A2201/A220101/22037694/
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://sho-gyo.com/serviceimg/gourmet/308807/pg-1537963219137-4901.jpg
+            // 照片 2 https://sho-gyo.com/serviceimg/gourmet/308807/info.jpg
+            name: "网代渔港 · 笑ぎょ",
+            localName: "海の味処 笑ぎょ",
+            address: "静岡県熱海市網代55-8 2F",
+            mode: "transit",
+            access: "巴士约 30–45 分钟",
+            hours: "12/3 午餐 11:30–15:00 · 最后点单 14:30",
+            tags: [["google", "Google 3.8"], ["seasonal", "渔港地鱼料理"]],
+            photoId: "shogyo", photoDescriptions: ["网代地鱼刺身", "餐厅内的渔港景色"],
+            description: "在面向网代渔港的二楼吃地鱼。可以选刺身、煮鱼或炸物，活鱿鱼看当天渔获。",
+            tip: "可从旅馆附近的「東銀座」搭往网代的巴士。也可乘 JR 伊东线到网代站，再步行约 13 分钟。周三定休，适合 12 月 3 日午餐。",
+            // 店家营业与交通 https://sho-gyo.com/print/
+            // JR 伊东线区间时间 https://www.ajirogyogyou.com/access
+          }
+        ]
+      },
+      {
+        title: "体验",
+        spots: [
+          {
+            // 照片 1 https://www.moaart.or.jp/wp-content/uploads/2025/10/02684105af5aeafe2c6fcda93b72b62b.jpg
+            // 照片 2 https://www.moaart.or.jp/wp-content/uploads/2026/06/DSC1131-Edit-1-e1781676906997.jpg
+            name: "MOA 美术馆",
+            photoId: "moa", photoDescriptions: ["美术馆建筑", "海景花园"],
+            localName: "MOA美術館",
+            address: "静岡県熱海市桃山町26-2",
+            mode: "driving",
+            access: "出租车约 10–15 分钟",
+            hours: "09:30–16:30 · 16:00 停止入馆",
+            tags: [["google-high", "Google 高分 4.3"]],
+            description: "山上的美术馆。先走彩光穹顶和长扶梯，然后看展和海景。晴天可以去室外平台俯瞰相模湾。",
+            tip: "常规周四休馆，安排在 12 月 2 日周三下午，留约 1.5–2 小时。",
+            // 美术馆开放时间与门票 https://www.moaart.or.jp/guide/
+          },
+          {
+            // 照片 1 https://www.city.atami.lg.jp/_res/projects/default_project/_page_/001/002/039/79_map_inst_pic1.jpg
+            // 照片 2 https://garden-guide.jp/photo/kiunkaku/kiunkaku08.jpg
+            name: "起云阁",
+            photoId: "kiunkaku", photoDescriptions: ["起云阁庭园", "洋馆的玻璃日光室"],
+            localName: "起雲閣",
+            address: "静岡県熱海市昭和町4-2",
+            access: "步行约 13 分钟",
+            hours: "09:00–17:00 · 16:30 停止入馆",
+            tags: [["google-high", "Google 高分 4.3"]],
+            description: "从昔日别墅和旅馆保留下来的建筑群。可以连着看日式榻榻米房间、彩玻璃洋馆和庭园，留 45–60 分钟。",
+            tip: "常规周三闭馆，适合放到 12 月 3 日。雨天也能以室内建筑为主。",
+            // 热海市官方导览 https://www.city.atami.lg.jp/kiunkaku/1014864.html
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://image.asoview-media.com/image/production/acp/3000023148/48f304c7-87b9-4ebc-80b4-6508e396505e.jpg
+            // 照片 2 https://images.keizai.biz/atami_keizai/photonews/1613946149_b.jpg
+            name: "ACAO FOREST 香草手作",
+            localName: "ACAO FOREST ハーブワークショップ",
+            address: "静岡県熱海市上多賀1027-8",
+            mapName: "ACAO FOREST",
+            mode: "transit",
+            access: "步行＋巴士 · 约 15–25 分钟",
+            hours: "12 月园区 09:00–16:00 · 最晚 15:30 入园",
+            tags: [["google", "园区 Google 3.9"], ["seasonal", "亲子手作"]],
+            photoId: "acao", photoDescriptions: ["香草手作材料", "面海的 COEDA HOUSE"],
+            description: "用精油、干花和香草做香氛或浴盐。天气好可以顺便逛丘陵花园，在面海的 COEDA HOUSE 休息。",
+            tip: "选择只做手作可免付园区门票，项目接待和花园时间分开。可在旅馆附近的「東銀座」搭往网代的巴士。",
+            // 体验项目 https://acao.jp/forest/herb-workshop
+            // 冬季时间与交通 https://www.ataminews.gr.jp/spot/7
+          }
+        ]
+      },
+      {
+        title: "风景",
+        spots: [
+          {
+            // 照片 1 http://kinomiya.or.jp/main/wp-content/uploads/2020/12/2120987-1.jpg
+            // 照片 2 https://kinomiya.or.jp/main/wp-content/uploads/2020/12/pa140047.jpg
+            name: "来宫神社",
+            photoId: "kinomiya", photoDescriptions: ["境内御神木大楠", "来宫神社境内"],
+            localName: "來宮神社",
+            address: "静岡県熱海市西山町43-1",
+            access: "步行约 13–15 分钟 · 上坡",
+            hours: "建议白天参拜",
+            tags: [["google-high", "Google 高分 4.4"], ["xiaohongshu", "小红书游记推荐"]],
+            description: "沿鸟居进神社，往本殿后方看树龄逾两千年的大楠木。下山可以经过糸川，接到银座商店街吃午餐。",
+            tip: "带小朋友或走不惯上坡，可以上山打车，回程再下坡散步。",
+            // 神社官网 https://kinomiya.or.jp/
+            // 大楠木介绍 https://kinomiya.or.jp/top/overview/ookusu/
+            // 小红书原文（来宫神社及亲水公园） https://www.xiaohongshu.com/explore/697c8d4f000000000c036cdf
+          },
+          {
+            // 照片 1 https://www.ataminews.gr.jp/storage/post_picture/[640_640]_20230922180217_119-04.jpg
+            // 照片 2 https://www.ataminews.gr.jp/storage/post_picture/[640_640]_20230922180218_121-01.JPG
+            name: "阳光海滩与亲水公园",
+            photoId: "sunbeach", photoDescriptions: ["阳光海滩夜间灯光", "亲水公园 Moon Terrace"],
+            localName: "熱海サンビーチ",
+            address: "静岡県熱海市東海岸町",
+            access: "步行约 2–5 分钟到海边",
+            hours: "海滩从日落亮灯至 22:00",
+            tags: [["google", "海滩 Google 4.2"], ["xiaohongshu", "小红书游记 · 亲水公园"]],
+            description: "从海滩沿水边走到亲水公园和 Moon Terrace。想拍合照可以趁天亮，晚一点还能看海滩灯光和山坡上的灯。",
+            tip: "海边风大时比银座冷，日落后散一小段就可以回旅馆。",
+            // 热海观光协会 · 海滩 https://www.ataminews.gr.jp/spot/119
+          },
+          {
+            // 照片 1 https://www.ataminews.gr.jp/storage/post_picture/20231003105316_IMG_7413.JPG
+            // 照片 2 https://www.ataminews.gr.jp/storage/post_picture/20231003105422_2023%E3%83%A9%E3%82%A4%E3%83%88%E3%82%A2%E3%83%83%E3%83%974s.jpg
+            name: "热海梅园红叶节",
+            photoId: "plum", photoDescriptions: ["梅园秋色", "红叶节夜景（往年）"],
+            localName: "熱海梅園もみじまつり",
+            address: "静岡県熱海市梅園町8-11",
+            mapName: "熱海梅園 Atami Plum Garden",
+            mode: "driving",
+            access: "从旅馆打车较省力",
+            hours: "11/14–12/6 · 每天 16:30–21:00 亮灯",
+            tags: [["google", "梅园 Google 4.0"], ["seasonal", "红叶节夜间亮灯"]],
+            description: "你们入住时正逢红叶节。可以走过溪上的小桥看枫叶，白天颜色更清楚，16:30 后还有夜间灯光。",
+            tip: "12 月 3 日下午是最从容的时段。叶色随天气变化，出门前可以看主办方更新的实拍。",
+            // 2026 红叶节官方公告 https://www.ataminews.gr.jp/event/148
+            // 11 月下旬叶色实拍 https://www.ataminews.gr.jp/notices/481
+          }
+        ],
+        farther: [
+          {
+            // 照片 1 https://www.ataminews.gr.jp/storage/post_picture/[640_640]_20230922180218_120-02.jpg
+            // 照片 2 https://www.jukkoku-cable.jp/guide/jdaa9j00000001rg-img/cablecar1_2.jpg
+            name: "十国峠全景缆车",
+            localName: "十国峠パノラマケーブルカー",
+            address: "静岡県田方郡函南町桑原1400-20",
+            mode: "transit",
+            access: "巴士＋缆车 · 约 45–55 分钟",
+            hours: "缆车 09:00–17:00 · 约 15 分钟一班",
+            tags: [["google", "Google 4.2"], ["seasonal", "晴天看富士山"]],
+            photoId: "jukkoku", photoDescriptions: ["十国峠山顶观景台", "十国峠全景缆车"],
+            description: "从热海登到山顶，晴天能同时看到富士山、相模湾和骏河湾。缆车上山约 3 分钟，山顶有观景平台。",
+            tip: "可在「サンビーチ」搭车，在「十国峠登り口」下车换缆车。班距较长，先看回程车次，云厚或大风时留在市区。",
+            // 巴士与缆车接驳 https://www.jukkoku-cable.jp/access/index.html
+            // 缆车班距 https://www.jukkoku-cable.jp/guide/index.html
+          }
+        ]
+      }
+    ],
+    // 古屋旅馆周边问答 https://atami-furuya.co.jp/faq_sightseeing
+    // 官方下坡散步路线 https://www.ataminews.gr.jp/courses/32
+    // 热海散步路线（公开转载） https://post.smzdm.com/p/arlnm5wq/
+  }
+];
+
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     flightGroups,

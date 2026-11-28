@@ -1,7 +1,17 @@
 const flightByDate = new Map(flightGroups.map((group) => [group.date, group]));
 const pageScroller = document.querySelector(".page");
 const pages = [...document.querySelectorAll(".page > section")];
-const navLinks = [...document.querySelectorAll(".nav-item")];
+const bottomNav = document.querySelector(".bottom-nav");
+const navLinks = [...bottomNav.querySelectorAll(".nav-item")];
+const homePage = document.querySelector("#home");
+const homePlanList = document.querySelector("#homePlanList");
+const homePlanTemplate = document.querySelector("#homePlanTemplate");
+const homeEmpty = document.querySelector("#homeEmpty");
+const explorePage = document.querySelector("#explore");
+const exploreList = document.querySelector("#exploreList");
+const exploreBannerTemplate = document.querySelector("#exploreBannerTemplate");
+const exploreSpotTemplate = document.querySelector("#exploreSpotTemplate");
+const guidesByHash = new Map(exploreGuides.map((guide) => [`explore-${guide.id}`, guide]));
 const dayList = document.querySelector("#dayList");
 const dayTemplate = document.querySelector("#dayTemplate");
 const tripProgressRoute = document.querySelector("#tripProgressRoute");
@@ -53,6 +63,10 @@ const travelClocks = [...flightPage.querySelectorAll(".clock-city")].map((city) 
 let installPrompt;
 let timeTimer;
 let displayedTripDayOffset;
+let displayedUpcomingPlanIndex;
+let activePageId;
+let homeScrollTop = 0;
+let openedExploreBanner;
 const departureCountdowns = [];
 const renderedFlights = [];
 
@@ -73,11 +87,11 @@ function createDepartureCountdown(dateTime) {
   return element;
 }
 
-function formatDepartureCountdown(milliseconds) {
+function formatCountdown(milliseconds) {
   if (!Number.isFinite(milliseconds) || milliseconds <= 0) return "";
 
   const totalMinutes = Math.floor(milliseconds / 60_000);
-  if (totalMinutes === 0) return "（1分内）";
+  if (totalMinutes === 0) return "1分内";
 
   const days = Math.floor(totalMinutes / 1_440);
   const hours = Math.floor(totalMinutes / 60) % 24;
@@ -86,7 +100,7 @@ function formatDepartureCountdown(milliseconds) {
   if (days > 0) parts.push(days + "天");
   if (hours > 0) parts.push(hours + "小时");
   if (minutes > 0) parts.push(minutes + "分");
-  return "（" + parts.join("") + "后）";
+  return parts.join("") + "后";
 }
 
 function updateFlightSections(timestamp) {
@@ -189,9 +203,18 @@ function updateDepartureGates(timestamp) {
 
 function updateTimeDisplays() {
   clearTimeout(timeTimer);
-  if (document.hidden || (flightPage.hidden && location.hash !== "#itinerary")) return;
+  if (document.hidden || !explorePage.hidden) return;
 
   const timestamp = Date.now() + previewTimeOffset;
+  if (!homePage.hidden) {
+    const nextStart = updateUpcomingPlans(timestamp);
+    if (nextStart !== undefined) {
+      const remaining = nextStart - timestamp;
+      timeTimer = setTimeout(updateTimeDisplays, Math.min(remaining, remaining % 60_000 + 1));
+    }
+    return;
+  }
+
   const now = new Date(timestamp);
   if (location.hash === "#itinerary") updateTripProgress(timestamp);
   if (!flightPage.hidden) {
@@ -203,7 +226,8 @@ function updateTimeDisplays() {
   }
 
   for (const { element, departureAt } of departureCountdowns) {
-    const label = formatDepartureCountdown(departureAt - timestamp);
+    const countdown = formatCountdown(departureAt - timestamp);
+    const label = countdown ? `（${countdown}）` : "";
     if (label === element.textContent) continue;
     element.textContent = label;
     element.hidden = !label;
@@ -214,9 +238,19 @@ function updateTimeDisplays() {
 
 function syncPage() {
   const hash = location.hash.slice(1);
-  const pageId = ["itinerary", "flights"].includes(hash) ? hash : "home";
+  const guide = guidesByHash.get(hash);
+  const pageId = guide ? "explore" : ["itinerary", "flights"].includes(hash) ? hash : "home";
+  const previousPageId = activePageId;
+  if (guide) {
+    if (previousPageId === "home") {
+      homeScrollTop = pageScroller.scrollTop;
+      openedExploreBanner = [...exploreList.children].find((link) => link.hash === location.hash);
+    }
+    renderExploreGuide(guide);
+  }
   for (const page of pages) page.hidden = page.id !== pageId;
 
+  bottomNav.hidden = pageId === "explore";
   for (const link of navLinks) {
     if (link.hash === "#" + pageId) {
       link.setAttribute("aria-current", "page");
@@ -225,7 +259,11 @@ function syncPage() {
     }
   }
 
-  pageScroller.scrollTop = 0;
+  const returningHome = previousPageId === "explore" && pageId === "home";
+  pageScroller.scrollTop = returningHome ? homeScrollTop : 0;
+  if (guide) explorePage.focus({ preventScroll: true });
+  if (returningHome) openedExploreBanner?.focus({ preventScroll: true });
+  activePageId = pageId;
   updateTimeDisplays();
 }
 
@@ -271,9 +309,49 @@ function formatDate(date) {
   return dateFormatter.format(new Date(date + "T00:00:00"));
 }
 
-function createMapLink(name, query) {
-  const url = new URL("https://www.google.com/maps/search/");
-  url.search = new URLSearchParams({ api: "1", query });
+function createHomePlan(plan) {
+  const card = homePlanTemplate.content.firstElementChild.cloneNode(true);
+  card.querySelector(".home-plan-date").textContent = formatDate(plan.date).replace("日周", "日 周");
+  const time = card.querySelector("time");
+  time.dateTime = plan.dateTime;
+  time.textContent = plan.time;
+
+  const title = card.querySelector(".home-plan-heading");
+  title.textContent = plan.place;
+  if (plan.lang) title.lang = plan.lang;
+  const icon = itineraryIcons.querySelector(`[data-category="${plan.category}"]`);
+  const emblem = card.querySelector(".home-plan-emblem");
+  if (icon) emblem.append(icon.cloneNode(true));
+
+  const detail = card.querySelector(".home-plan-detail");
+  const description = plan.route ?? plan.note ?? plan.address;
+  detail.textContent = description ?? "";
+  detail.hidden = !description;
+  if (plan.noteLang) detail.lang = plan.noteLang;
+  else if (description && description === plan.address) detail.lang = "ja";
+  return card;
+}
+
+function updateUpcomingPlans(timestamp) {
+  const index = upcomingPlans.findIndex((plan) => plan.startsAt > timestamp);
+  const plans = index < 0 ? [] : upcomingPlans.slice(index, index + 2);
+  if (index !== displayedUpcomingPlanIndex) {
+    displayedUpcomingPlanIndex = index;
+    homePlanList.replaceChildren(...plans.map(createHomePlan));
+    homeEmpty.hidden = plans.length > 0;
+  }
+  plans.forEach((plan, position) => {
+    const countdown = homePlanList.children[position].querySelector(".home-plan-countdown");
+    const label = formatCountdown(plan.startsAt - timestamp);
+    if (label !== countdown.textContent) countdown.textContent = label;
+  });
+  return plans[0]?.startsAt;
+}
+
+function createMapLink(name, query, route) {
+  const action = route ? "dir" : "search";
+  const url = new URL(`https://www.google.com/maps/${action}/`);
+  url.search = new URLSearchParams(route ? { api: "1", destination: query, ...route } : { api: "1", query });
 
   const link = document.createElement("a");
   link.className = "plan-action map-link";
@@ -292,6 +370,96 @@ function createMapLink(name, query) {
     icon.animate?.([{ opacity: .55 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
   });
   return link;
+}
+
+function renderExploreBanners() {
+  for (const [hash, guide] of guidesByHash) {
+    const banner = exploreBannerTemplate.content.firstElementChild.cloneNode(true);
+    banner.href = `#${hash}`;
+    banner.dataset.guide = guide.id;
+    banner.querySelector("img").src = guide.image;
+    banner.querySelector("strong").textContent = guide.name;
+    banner.querySelector(".explore-banner-region").textContent = guide.region;
+    banner.querySelector(".explore-banner-summary").textContent = guide.summary;
+    exploreList.append(banner);
+  }
+}
+
+function createExploreSpot(spot, origin, farther = false) {
+  const card = exploreSpotTemplate.content.firstElementChild.cloneNode(true);
+  const heading = card.querySelector(".explore-spot-heading");
+  heading.querySelector("h3").textContent = spot.name;
+  const localName = heading.querySelector(".explore-spot-local");
+  localName.textContent = spot.localName;
+  localName.hidden = spot.localName === spot.name;
+  const destination = `${spot.mapName ?? spot.localName} ${spot.address}`;
+  heading.append(createMapLink(spot.name, destination, { origin, travelmode: spot.mode ?? "walking" }));
+  card.querySelector(".explore-spot-access").textContent = spot.access;
+  card.querySelector(".explore-spot-hours").textContent = spot.hours;
+  const tags = card.querySelector(".explore-spot-tags");
+  const spotTags = farther ? [["farther", "稍远"], ...spot.tags] : spot.tags;
+  for (const [tone, label] of spotTags) {
+    const tag = document.createElement("li");
+    tag.dataset.tone = tone;
+    tag.textContent = label;
+    tags.append(tag);
+  }
+  card.querySelector(".explore-spot-description").textContent = spot.description;
+  card.querySelector(".explore-spot-tip").textContent = spot.tip;
+  const photos = card.querySelector(".explore-spot-photos");
+  for (const [index, description] of spot.photoDescriptions.entries()) {
+    const figure = document.createElement("figure");
+    const image = document.createElement("img");
+    const caption = document.createElement("figcaption");
+    image.src = `./assets/explore-${spot.photoId}-${index + 1}.jpg`;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    caption.textContent = description;
+    figure.append(image, caption);
+    photos.append(figure);
+  }
+  return card;
+}
+
+function renderExploreGuide(guide) {
+  explorePage.dataset.guide = guide.id;
+  explorePage.querySelector("#exploreHeroImage").src = guide.image;
+  explorePage.querySelector("#exploreDates").textContent = guide.dates;
+  explorePage.querySelector("#exploreTitle").textContent = guide.name;
+  explorePage.querySelector("#exploreSummary").textContent = guide.summary;
+  explorePage.querySelector("#exploreRouteList").replaceChildren(...guide.routes.map(([title, description]) => {
+    const item = document.createElement("li");
+    const heading = document.createElement("strong");
+    const copy = document.createElement("p");
+    heading.textContent = title;
+    copy.textContent = description;
+    item.append(heading, copy);
+    return item;
+  }));
+  explorePage.querySelector("#exploreGroups").replaceChildren(...guide.groups.map(({ title, spots, farther }) => {
+    const group = document.createElement("section");
+    group.className = "explore-group";
+    const heading = document.createElement("h2");
+    heading.className = "home-section-title";
+    heading.textContent = title;
+    const cards = document.createElement("div");
+    cards.className = "explore-spot-list";
+    cards.append(...spots.map((spot) => createExploreSpot(spot, guide.origin)));
+    const alternatives = document.createElement("div");
+    alternatives.className = "explore-farther";
+    alternatives.setAttribute("role", "group");
+    alternatives.setAttribute("aria-label", "稍远一点的选择");
+    const fartherLabel = document.createElement("p");
+    fartherLabel.className = "explore-farther-label";
+    fartherLabel.textContent = "稍远一点的选择";
+    const fartherCards = document.createElement("div");
+    fartherCards.className = "explore-spot-list";
+    fartherCards.append(...farther.map((spot) => createExploreSpot(spot, guide.origin, true)));
+    alternatives.append(fartherLabel, fartherCards);
+    group.append(heading, cards, alternatives);
+    return group;
+  }));
 }
 
 function openTrainSchedule(schedule, plannedDeparture) {
@@ -383,6 +551,18 @@ function renderStay(card, stay) {
   section.hidden = false;
 }
 
+function getDayPlans(day) {
+  const flights = flightByDate.get(day.date)?.flights ?? [];
+  const flightPlans = flights.map((flight) => ({
+    time: flight.depart,
+    dateTime: flightDepartureDateTime(day.date, flight),
+    place: flight.airline + " " + flight.number,
+    category: "flight",
+    route: `${flightAirports[flight.origin].city} → ${flightAirports[flight.destination].city}`
+  }));
+  return [...(day.preFlightPlans ?? []), ...flightPlans, ...(day.plans ?? [])];
+}
+
 function appendDay(day, dayIndex) {
   const card = dayTemplate.content.firstElementChild.cloneNode(true);
   const cover = card.querySelector(".day-cover");
@@ -399,16 +579,8 @@ function appendDay(day, dayIndex) {
   stop.textContent = dayIndex + 1;
   tripProgressStops.append(stop);
 
-  const flights = flightByDate.get(day.date)?.flights || [];
-  const flightPlans = flights.map((flight) => ({
-    time: flight.depart,
-    dateTime: flightDepartureDateTime(day.date, flight),
-    place: flight.airline + " " + flight.number,
-    category: "flight"
-  }));
-  const plans = [...(day.preFlightPlans || []), ...flightPlans, ...(day.plans || [])];
-  card.querySelector(".empty-day").hidden = plans.length > 0;
-  card.querySelector(".plan-list").append(...plans.map(createPlanRow));
+  card.querySelector(".empty-day").hidden = day.plans.length > 0;
+  card.querySelector(".plan-list").append(...day.plans.map(createPlanRow));
 
   if (day.stay) renderStay(card, day.stay);
   dayList.append(card);
@@ -497,8 +669,15 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   });
 }
 
-tripDays.forEach(appendDay);
+const itineraryDays = tripDays.map((day) => ({ ...day, plans: getDayPlans(day) }));
+const upcomingPlans = itineraryDays.flatMap(({ date, plans }) => plans.filter((plan) => plan.time).map((plan) => {
+  const dateTime = plan.dateTime ?? `${date}T${plan.time}:00${flightAirports.NRT.utcOffset}`;
+  return { ...plan, date, dateTime, startsAt: Date.parse(dateTime) };
+})).filter((plan) => Number.isFinite(plan.startsAt)).sort((a, b) => a.startsAt - b.startsAt);
+
+itineraryDays.forEach(appendDay);
 renderFlights();
+renderExploreBanners();
 document.querySelector("#tripProgressDemo").hidden = previewTime === null;
 document.querySelector("#flightDemoNote").hidden = previewTime === null;
 setupViewport();
