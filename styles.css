@@ -1109,7 +1109,7 @@ button { font: inherit; cursor: pointer; }
   z-index: 650;
   top: 12px;
   left: var(--map-left);
-  width: min(300px, calc(100% - var(--map-left) - var(--map-right)));
+  width: min(200px, calc(100% - var(--map-left) - var(--map-right)));
   border-radius: 16px;
   background: var(--white);
   box-shadow: var(--map-shadow);
@@ -1140,7 +1140,20 @@ button { font: inherit; cursor: pointer; }
   content: "";
 }
 .companions-roster[open] summary::after { transform: translateY(2px) rotate(225deg); }
-.companions-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #33846b; }
+.companions-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #33846b;
+  box-shadow: 0 0 0 2px #33846b24;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .companions-live-dot { animation: companions-live-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes companions-live-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px #33846b30; }
+  50% { box-shadow: 0 0 7px 4px #33846b50; }
+}
 .companions-count { color: #296b59; font-size: 12px; }
 #companionsEmpty { margin: 0; padding: 0 14px 12px; color: var(--muted); font-size: 13px; }
 .companions-members {
@@ -1239,7 +1252,7 @@ button { font: inherit; cursor: pointer; }
 .companions-map-footer {
   position: absolute;
   z-index: 600;
-  bottom: 28px;
+  bottom: 34px;
   left: var(--map-left);
   right: var(--map-right);
   display: grid;
@@ -1249,13 +1262,15 @@ button { font: inherit; cursor: pointer; }
   pointer-events: none;
 }
 .companions-stop {
-  width: min(190px, 100%);
+  width: min(140px, 100%);
+  border-radius: 999px;
   background: var(--white);
   color: #a03335;
-  box-shadow: var(--map-shadow);
+  box-shadow: 0 9px 22px #2239503d, 0 2px 6px #22395024;
   pointer-events: auto;
 }
 .companions-stop:focus-visible { background: #f9e7e8; }
+.companions-stop:active { background: #f9e7e8; box-shadow: 0 3px 8px #22395035; }
 .companions-map-footer .companions-feedback { box-shadow: var(--map-shadow); }
 .bottom-nav {
   padding-bottom: env(safe-area-inset-bottom);

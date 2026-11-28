@@ -1,20 +1,20 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v75";
+const CACHE_NAME = CACHE_PREFIX + "v76";
 const EXPLORE_PHOTO_PREFIX = new URL("./assets/explore-", self.location.href).pathname;
 const COMPANIONS_API = new URL("./api/companions", self.location.href).pathname;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=75",
+  "./styles.css?v=76",
   "./app.js?v=71",
-  "./companions.js?v=74",
+  "./companions.js?v=76",
   "./assets/leaflet-1.9.4.css",
   "./assets/leaflet-1.9.4.js",
   "./trip-data.js?v=69",
-  "./manifest.webmanifest?v=56",
-  "./assets/lucky-globe-180.png?v=56",
-  "./assets/lucky-globe-192.png?v=56",
-  "./assets/lucky-globe-512.png?v=56",
+  "./manifest.webmanifest?v=76",
+  "./assets/lucky-globe-180.png?v=76",
+  "./assets/lucky-globe-192.png?v=76",
+  "./assets/lucky-globe-512.png?v=76",
   "./assets/lucky-run.png?v=40",
   "./assets/lucky-map-blue.jpg",
   "./assets/lucky-map-peach.jpg",

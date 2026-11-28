@@ -32,10 +32,10 @@ const syncCompanions = (() => {
   };
   let member = load(memberKey);
   let sharing = null;
-  let active = false;
+  let mapVisible = false;
+  let publishing = false;
   let pageUnloaded = false;
   let busy = false;
-  let tabVersion = 0;
   let listTimer, positionTimer;
   let listRun = 0;
   let positionRun = 0;
@@ -78,7 +78,7 @@ const syncCompanions = (() => {
       ownPosition = null;
       centered = false;
       renderPositions("正在读取成员位置…");
-      roster.querySelector("summary").focus({ preventScroll: true });
+      if (!page.hidden) roster.querySelector("summary").focus({ preventScroll: true });
     } else {
       roster.open = false;
       if (!page.hidden) profileView.querySelector("h1").focus({ preventScroll: true });
@@ -137,7 +137,7 @@ const syncCompanions = (() => {
       tiles.on("tileerror", () => {
         if (!mapState.hidden) mapState.textContent = "底图暂时无法载入";
       });
-      if (active) tiles.addTo(map);
+      if (mapVisible) tiles.addTo(map);
       renderPositions();
     }, { once: true });
     script.addEventListener("error", () => {
@@ -209,7 +209,7 @@ const syncCompanions = (() => {
       marker.remove();
       markers.delete(id);
     }
-    if (active && !centered) centerOn(ownPosition);
+    if (mapVisible && !centered) centerOn(ownPosition);
   }
 
   function renderPositions(error = "") {
@@ -251,7 +251,7 @@ const syncCompanions = (() => {
   async function refreshList() {
     clearTimeout(listTimer);
     const run = ++listRun;
-    if (!active) return;
+    if (!mapVisible) return;
     const previousOwnPosition = ownPosition;
     try {
       const result = await request();
@@ -272,13 +272,13 @@ const syncCompanions = (() => {
   function schedulePosition(delay = 0) {
     clearTimeout(positionTimer);
     const run = ++positionRun;
-    if (!active || !sharing) return;
+    if (!publishing) return;
     const remaining = sharing.until - Date.now();
     positionTimer = setTimeout(() => publishPosition(run), Math.max(0, Math.min(delay, remaining)));
   }
 
   async function publishPosition(run) {
-    if (!active || document.hidden || run !== positionRun) return;
+    if (!publishing || document.hidden || run !== positionRun) return;
     const current = sharing;
     if (current.until <= Date.now()) {
       sharing = null;
@@ -290,7 +290,7 @@ const syncCompanions = (() => {
       const { coords } = await new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, maximumAge: 0, timeout: 9_000 });
       });
-      if (!active || document.hidden || run !== positionRun) return;
+      if (!publishing || document.hidden || run !== positionRun) return;
       const { latitude, longitude, accuracy } = coords;
       const result = await request("update", { share: current.share, latitude, longitude, accuracy });
       if (run !== positionRun) return;
@@ -349,7 +349,6 @@ const syncCompanions = (() => {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const version = tabVersion;
     const values = new FormData(form);
     const profile = { nickname: values.get("nickname").trim(), avatar: values.get("avatar") };
     if (!profile.nickname) {
@@ -374,13 +373,7 @@ const syncCompanions = (() => {
         save(memberKey, next);
       }
 
-      if (page.hidden || version !== tabVersion) return;
-      const session = await request("start", { visibility: "public" });
-      sharing = session;
-      if (page.hidden || version !== tabVersion) {
-        await stopSharing();
-        return;
-      }
+      sharing = await request("start", { visibility: "public" });
       setMapView(true);
     });
   });
@@ -393,22 +386,24 @@ const syncCompanions = (() => {
   fitButton.addEventListener("click", fitPositions);
 
   function sync() {
-    if (page.hidden) {
-      tabVersion++;
-      if (!mapView.hidden) void perform(stopSharing);
+    const foreground = !document.hidden && !pageUnloaded;
+    const visible = foreground && !page.hidden && !mapView.hidden;
+    if (mapVisible !== visible) {
+      mapVisible = visible;
+      if (mapVisible) {
+        loadMap();
+        tiles?.addTo(map);
+      } else {
+        tiles?.remove();
+      }
+      refreshList();
     }
 
-    const visible = !page.hidden && !mapView.hidden && !document.hidden && !pageUnloaded;
-    if (active === visible) return;
-    active = visible;
-    if (active) {
-      loadMap();
-      tiles?.addTo(map);
-    } else {
-      tiles?.remove();
+    const canPublish = foreground && Boolean(sharing);
+    if (publishing !== canPublish) {
+      publishing = canPublish;
+      schedulePosition();
     }
-    refreshList();
-    schedulePosition();
   }
 
   document.addEventListener("visibilitychange", sync);
@@ -419,10 +414,11 @@ const syncCompanions = (() => {
   window.addEventListener("pagehide", () => { pageUnloaded = true; sync(); });
   window.addEventListener("pageshow", () => { pageUnloaded = false; sync(); });
   window.addEventListener("online", () => {
-    if (!active) return;
-    loadMap();
-    refreshList();
-    schedulePosition();
+    if (mapVisible) {
+      loadMap();
+      refreshList();
+    }
+    if (publishing) schedulePosition();
   });
   fillProfile(load(profileKey) ?? member);
   return sync;
