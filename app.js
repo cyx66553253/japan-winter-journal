@@ -242,7 +242,7 @@ function updateTimeDisplays() {
 function syncPage() {
   const hash = location.hash.slice(1);
   const guide = guidesByHash.get(hash);
-  const pageId = guide ? "explore" : ["itinerary", "flights"].includes(hash) ? hash : "home";
+  const pageId = guide ? "explore" : ["itinerary", "flights", "companions"].includes(hash) ? hash : "home";
   const previousPageId = activePageId;
   if (guide) {
     if (previousPageId === "home") {
@@ -268,6 +268,7 @@ function syncPage() {
   if (guide) explorePage.focus({ preventScroll: true });
   if (returningHome) openedExploreBanner?.focus({ preventScroll: true });
   activePageId = pageId;
+  syncCompanions();
   updateTimeDisplays();
 }
 

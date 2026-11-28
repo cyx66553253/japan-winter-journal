@@ -1,11 +1,15 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v70";
+const CACHE_NAME = CACHE_PREFIX + "v73";
 const EXPLORE_PHOTO_PREFIX = new URL("./assets/explore-", self.location.href).pathname;
+const COMPANIONS_API = new URL("./api/companions", self.location.href).pathname;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=70",
-  "./app.js?v=69",
+  "./styles.css?v=71",
+  "./app.js?v=71",
+  "./companions.js?v=73",
+  "./assets/leaflet-1.9.4.css",
+  "./assets/leaflet-1.9.4.js",
   "./trip-data.js?v=69",
   "./manifest.webmanifest?v=56",
   "./assets/lucky-globe-180.png?v=56",
@@ -47,6 +51,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (url.pathname === COMPANIONS_API) return;
 
   if (request.destination === "image" && url.pathname.startsWith(EXPLORE_PHOTO_PREFIX)) {
     event.respondWith((async () => {

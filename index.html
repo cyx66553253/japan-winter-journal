@@ -10,7 +10,8 @@
     <link rel="manifest" href="./manifest.webmanifest?v=56">
     <link rel="icon" href="./assets/lucky-globe-192.png?v=56" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=56" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=70">
+    <link rel="stylesheet" href="./assets/leaflet-1.9.4.css">
+    <link rel="stylesheet" href="./styles.css?v=71">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -112,6 +113,47 @@
           </section>
         </div>
       </section>
+      <section id="companions" aria-labelledby="companionsTitle" hidden>
+        <header class="companions-header">
+          <h1 id="companionsTitle">同行地图</h1>
+          <p>向喵家成员共享自己的位置</p>
+        </header>
+
+        <form id="companionsJoin" class="companions-panel companions-join">
+          <label>昵称 <input name="nickname" maxlength="24" placeholder="地图上显示的名字" autocomplete="nickname" required></label>
+          <button class="companions-primary" type="submit">保存昵称</button>
+        </form>
+
+        <div id="companionsControls" class="companions-panel companions-controls" hidden>
+          <div class="companions-identity">
+            <strong id="companionsNickname"></strong>
+            <button id="companionsLeave" class="companions-text-button" type="button">退出</button>
+          </div>
+          <div class="companions-sharing">
+            <div>
+              <strong id="companionsShareState">位置共享已关闭</strong>
+              <p>打开此 PWA 的人都能看到你共享的位置。</p>
+              <p>每次最多共享 1 小时。离开此页即暂停，最后位置最多保留 5 分钟。</p>
+            </div>
+            <button id="companionsShare" class="companions-primary" type="button">公开共享我的位置</button>
+          </div>
+        </div>
+        <p id="companionsFeedback" class="companions-feedback" role="status" hidden></p>
+
+        <div class="companions-map-frame">
+          <div id="companionsMap" aria-label="同行成员位置地图" role="region"></div>
+          <p id="companionsMapState" class="companions-map-state">正在载入地图…</p>
+        </div>
+
+        <section class="companions-roster" aria-labelledby="companionsRosterTitle">
+          <div class="companions-roster-heading">
+            <h2 id="companionsRosterTitle">共享中的同行人</h2>
+            <button id="companionsFit" class="companions-text-button" type="button" hidden>查看全部</button>
+          </div>
+          <p id="companionsEmpty">还没有人共享位置。</p>
+          <ul id="companionsMembers" class="companions-members"></ul>
+        </section>
+      </section>
     </main>
 
     <nav class="bottom-nav" aria-label="主导航">
@@ -127,6 +169,10 @@
         <a class="nav-item" href="#flights">
           <span class="plane-icon" aria-hidden="true">✈</span>
           <span>航班</span>
+        </a>
+        <a class="nav-item" href="#companions">
+          <span class="nav-icon companion-pin-icon" aria-hidden="true"></span>
+          <span>同行地图</span>
         </a>
       </div>
     </nav>
@@ -323,6 +369,7 @@
     </template>
 
     <script src="./trip-data.js?v=69" defer></script>
-    <script src="./app.js?v=69" defer></script>
+    <script src="./companions.js?v=73" defer></script>
+    <script src="./app.js?v=71" defer></script>
   </body>
 </html>
