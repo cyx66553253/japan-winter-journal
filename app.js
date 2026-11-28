@@ -401,8 +401,9 @@ function createExploreSpot(spot, guide, farther = false) {
   const heading = card.querySelector(".explore-spot-heading");
   heading.querySelector("h3").textContent = spot.name;
   const localName = heading.querySelector(".explore-spot-local");
-  localName.textContent = spot.localName;
-  localName.hidden = spot.localName === spot.name;
+  const subtitle = spot.localName && spot.localName !== spot.name ? spot.localName : spot.kana;
+  localName.textContent = subtitle ?? "";
+  localName.hidden = !subtitle;
   const destination = `${spot.mapName ?? spot.localName} ${spot.address}`;
   heading.append(createMapLink(spot.name, destination, { origin: guide.origin, travelmode: spot.mode ?? "walking" }));
   card.querySelector(".explore-spot-access").textContent = spot.access;
@@ -453,7 +454,9 @@ function renderExploreGuide(guide) {
   exploreTitle.textContent = guide.name;
   explorePage.querySelector("#exploreRegion").textContent = guide.region;
   explorePage.querySelector("#exploreSummary").textContent = guide.summary;
-  explorePage.querySelector("#exploreRouteList").replaceChildren(...guide.routes.map(([title, description]) => {
+  const route = explorePage.querySelector(".explore-route");
+  route.open = true;
+  route.querySelector("#exploreRouteList").replaceChildren(...guide.routes.map(([title, description]) => {
     const item = document.createElement("li");
     const heading = document.createElement("strong");
     const copy = document.createElement("p");
@@ -463,11 +466,15 @@ function renderExploreGuide(guide) {
     return item;
   }));
   explorePage.querySelector("#exploreGroups").replaceChildren(...guide.groups.map(({ title, spots, farther }) => {
-    const group = document.createElement("section");
+    const group = document.createElement("details");
     group.className = "explore-group";
+    group.open = true;
+    const summary = document.createElement("summary");
+    summary.className = "explore-section-summary";
     const heading = document.createElement("h2");
     heading.className = "home-section-title";
     heading.textContent = title;
+    summary.append(heading);
     const cards = document.createElement("div");
     cards.className = "explore-spot-list";
     cards.append(...spots.map((spot) => createExploreSpot(spot, guide)));
@@ -482,7 +489,7 @@ function renderExploreGuide(guide) {
     fartherCards.className = "explore-spot-list";
     fartherCards.append(...farther.map((spot) => createExploreSpot(spot, guide, true)));
     alternatives.append(fartherLabel, fartherCards);
-    group.append(heading, cards, alternatives);
+    group.append(summary, cards, alternatives);
     return group;
   }));
 }

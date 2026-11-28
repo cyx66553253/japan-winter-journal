@@ -397,6 +397,7 @@ const exploreGuides = [
             name: "COFFEE CAMP",
             photoId: "coffee", photoDescriptions: ["店内一角", "咖啡与轻食"],
             localName: "COFFEE CAMP",
+            kana: "コーヒーキャンプ",
             address: "神奈川県足柄下郡箱根町強羅1320-261",
             access: "强罗站旁 · 步行可到",
             hours: ["08:00–16:30 · 16:00 截单", "08:00–16:30 · 16:00 截单"],
@@ -411,6 +412,7 @@ const exploreGuides = [
             // 照片 2 https://itoh-dining.co.jp/gorabrewery/common/img/img2048f3157_1.jpg
             name: "GORA BREWERY & GRILL",
             localName: "GORA BREWERY & GRILL",
+            kana: "ゴウラ ブリュワリーアンドグリル",
             address: "神奈川県足柄下郡箱根町強羅1300-72",
             access: "步行约 6–9 分钟",
             hours: ["13:00–21:00", "13:00–21:00"],
@@ -488,6 +490,7 @@ const exploreGuides = [
             // 照片 2 https://naraya-cafe.com/wp-content/uploads/2014/07/cafe-1024x683.jpg
             name: "NARAYA CAFE",
             localName: "NARAYA CAFE",
+            kana: "ナラヤカフェ",
             address: "神奈川県足柄下郡箱根町宮ノ下404-13",
             mode: "transit",
             access: "登山电车＋步行约 15–25 分钟",
@@ -759,6 +762,7 @@ const exploreGuides = [
             // 照片 2 https://d5h8oiuyizk1v.cloudfront.net/medium_0002_02_wantan_d2eab63290.jpg
             name: "わんたんや",
             localName: "わんたんや",
+            kana: "ワンタンヤ",
             address: "静岡県熱海市渚町10-14",
             access: "渚町 · 步行约 5–8 分钟",
             hours: ["11:30–16:00 · 售完即止", null],
@@ -837,6 +841,7 @@ const exploreGuides = [
             // 照片 2 https://www.tagasoba.jp/wp-content/uploads/image5.jpg
             name: "蕎麦処 多賀",
             localName: "蕎麦処 多賀",
+            kana: "ソバドコロ タガ",
             address: "静岡県熱海市上多賀798",
             mode: "transit",
             access: "伊豆多贺 · 巴士＋步行约 25–40 分钟",

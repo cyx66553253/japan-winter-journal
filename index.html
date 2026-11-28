@@ -11,7 +11,7 @@
     <link rel="icon" href="./assets/lucky-globe-192.png?v=76" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=76" sizes="180x180">
     <link rel="stylesheet" href="./assets/leaflet-1.9.4.css">
-    <link rel="stylesheet" href="./styles.css?v=90">
+    <link rel="stylesheet" href="./styles.css?v=92">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -21,7 +21,7 @@
           <img class="brand-icon" src="./assets/lucky-globe-192.png?v=76" alt="" width="40" height="40">
           <span class="brand-copy">
             <strong>喵家旅行</strong>
-            <small>2026日本DEC</small>
+            <small>2026冬 · 日本</small>
           </span>
         </a>
         <button class="quiet-button" id="installBtn" type="button" hidden>安装</button>
@@ -59,10 +59,12 @@
           <p class="explore-hero-region" id="exploreRegion"></p>
           <p class="home-hero-route" id="exploreSummary"></p>
         </header>
-        <section class="explore-route" aria-labelledby="exploreRouteTitle">
-          <h2 class="home-section-title" id="exploreRouteTitle">推荐安排</h2>
+        <details class="explore-route" open>
+          <summary class="explore-section-summary">
+            <h2 class="home-section-title">推荐安排</h2>
+          </summary>
           <ul id="exploreRouteList"></ul>
-        </section>
+        </details>
         <div id="exploreGroups"></div>
       </section>
 
@@ -388,8 +390,8 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=90" defer></script>
+    <script src="./trip-data.js?v=91" defer></script>
     <script src="./companions.js?v=76" defer></script>
-    <script src="./app.js?v=89" defer></script>
+    <script src="./app.js?v=92" defer></script>
   </body>
 </html>
