@@ -17,14 +17,15 @@ const plannedFlights = flightGroups.flatMap(({ date, flights }) => flights.map((
 })));
 const lookups = new Map();
 
-function jsonReply(status, gate = null, cacheSeconds = 0, reason) {
+function jsonReply(status, gate = null, refreshAt, reason) {
+  const cacheSeconds = Math.floor((refreshAt - Date.now()) / 1_000);
   const headers = cacheSeconds > 0
     ? {
-      "Cache-Control": "public, max-age=" + cacheSeconds,
+      "Cache-Control": "public, max-age=0, must-revalidate",
       "Vercel-CDN-Cache-Control": "public, s-maxage=" + cacheSeconds
     }
     : { "Cache-Control": "no-store" };
-  return Response.json({ status, gate, reason }, { headers });
+  return Response.json({ status, gate, refreshAt, reason }, { headers });
 }
 
 function normalizeGate(value) {
@@ -124,8 +125,9 @@ export default {
     const result = await lookups.get(cacheKey);
     const nextCheckpoint = flightGateCheckpoints[flightGateCheckpoints.indexOf(checkpoint) - 1] ?? 0;
     const cacheUntil = flight.departureAt - nextCheckpoint * millisecondsPerHour;
-    const cacheSeconds = Math.max(1, Math.floor((cacheUntil - Date.now()) / 1_000));
-    const ttl = result.gate ? cacheSeconds : Math.min(cacheSeconds, flightGateRetrySeconds);
-    return jsonReply(result.status, result.gate, ttl, result.reason);
+    const refreshAt = checkpoint === 1 || !result.gate
+      ? Math.min(cacheUntil, Date.now() + flightGateRetrySeconds * 1_000)
+      : cacheUntil;
+    return jsonReply(result.status, result.gate, refreshAt, result.reason);
   }
 };

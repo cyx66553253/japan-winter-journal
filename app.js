@@ -166,24 +166,37 @@ function renderDepartureGate(flight, gate, state = gate ? "available" : "pending
 }
 
 async function loadDepartureGate(flight, checkpoint, isRetry = false) {
-  const cacheKey = "flight-gate-v1:" + flight.date + ":" + flight.number + ":" + checkpoint;
-  let cachedGate;
+  const cacheKey = "flight-gate-v2:" + flight.date + ":" + flight.number;
   try {
-    cachedGate = JSON.parse(localStorage.getItem(cacheKey))?.gate;
+    if (!flight.lastGate) {
+      const legacyKey = "flight-gate-v1:" + flight.date + ":" + flight.number + ":";
+      const saved = localStorage.getItem(cacheKey) ?? flightGateCheckpoints
+        .filter((hours) => hours >= checkpoint)
+        .map((hours) => localStorage.getItem(legacyKey + hours))
+        .find(Boolean);
+      const savedGate = saved && JSON.parse(saved)?.gate;
+      if (typeof savedGate === "string" && savedGate) {
+        flight.lastGate = savedGate;
+        renderDepartureGate(flight, savedGate, "stale");
+      }
+    }
   } catch {
-    // The shared CDN cache still works if browser storage is unavailable.
+    // The lookup still works if browser storage is unavailable.
   }
 
   const query = new URLSearchParams({ flight: flight.number, date: flight.date, checkpoint: String(checkpoint) });
-  const result = typeof cachedGate === "string" && cachedGate
-    ? { status: "ok", gate: cachedGate }
-    : await fetch("./api/flight-status?" + query, { signal: AbortSignal.timeout(9_000) })
-      .then((response) => response.ok ? response.json() : { status: "unavailable" })
-      .catch(() => ({ status: "unavailable" }));
+  const result = await fetch("./api/flight-status?" + query, { cache: "no-store", signal: AbortSignal.timeout(9_000) })
+    .then((response) => response.ok ? response.json() : { status: "unavailable" })
+    .catch(() => ({ status: "unavailable" }));
   if (flight.gateCheckpoint !== checkpoint) return;
-  const { status, gate } = result ?? {};
+  const { status, gate, refreshAt } = result ?? {};
+  const hasGate = status === "ok" && typeof gate === "string" && gate;
+  if (checkpoint === 1 || (!hasGate && !isRetry && checkpoint <= 4)) {
+    const now = Date.now();
+    flight.gateRefreshAt = Number.isFinite(refreshAt) && refreshAt > now ? refreshAt : now + flightGateRetrySeconds * 1_000;
+  }
 
-  if (status === "ok" && typeof gate === "string" && gate) {
+  if (hasGate) {
     flight.lastGate = gate;
     renderDepartureGate(flight, gate);
     try {
@@ -194,15 +207,11 @@ async function loadDepartureGate(flight, checkpoint, isRetry = false) {
     return;
   }
 
-  if (status === "ok") flight.lastGate = null;
   const lastKnownGate = flight.lastGate ?? flight.gateReference?.gate;
   if (lastKnownGate) {
     renderDepartureGate(flight, lastKnownGate, "stale");
   } else {
     renderDepartureGate(flight, null, status === "ok" || status === "waiting" ? "pending" : "unavailable");
-  }
-  if (!isRetry && checkpoint <= 4) {
-    flight.gateRetryAt = Date.now() + flightGateRetrySeconds * 1_000;
   }
 }
 
@@ -213,10 +222,10 @@ function updateDepartureGates(timestamp) {
     const checkpoint = flightGateCheckpoint(flight.departureAt - timestamp);
     if (flight.gateCheckpoint !== checkpoint) {
       flight.gateCheckpoint = checkpoint;
-      flight.gateRetryAt = null;
+      flight.gateRefreshAt = null;
       if (checkpoint !== null) void loadDepartureGate(flight, checkpoint);
-    } else if (flight.gateRetryAt !== null && timestamp >= flight.gateRetryAt) {
-      flight.gateRetryAt = null;
+    } else if (flight.gateRefreshAt !== null && timestamp >= flight.gateRefreshAt) {
+      flight.gateRefreshAt = null;
       void loadDepartureGate(flight, checkpoint, true);
     }
   }
@@ -705,7 +714,7 @@ function renderFlights() {
         gateLabel,
         gateValue: ticket.querySelector(".gate-value"),
         gateCheckpoint: null,
-        gateRetryAt: null,
+        gateRefreshAt: null,
         lastGate: null,
         gateReference,
         activeList: tickets,
@@ -809,5 +818,6 @@ document.querySelector("#tripProgressDemo").hidden = previewTime === null;
 document.querySelector("#flightDemoNote").hidden = previewTime === null;
 setupViewport();
 document.addEventListener("visibilitychange", updateTimeDisplays);
+window.addEventListener("pageshow", updateTimeDisplays);
 window.addEventListener("hashchange", syncPage);
 syncPage();
