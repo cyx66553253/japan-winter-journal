@@ -91,8 +91,8 @@ function updateFlightSections(timestamp) {
 
 function renderDepartureGate(flight, gate) {
   const hasGate = typeof gate === "string" && gate.length > 0;
-  flight.gateLabel.textContent = hasGate ? "登机口 " + gate : "";
-  flight.gateLabel.hidden = !hasGate;
+  flight.gateValue.textContent = hasGate ? gate : "待定";
+  flight.gateLabel.dataset.gateState = hasGate ? "available" : "pending";
 }
 
 async function loadDepartureGate(flight, checkpoint) {
@@ -293,7 +293,7 @@ function renderAirport(ticket, side, code, terminal) {
   ticket.querySelector(".ticket-" + side + "-code").textContent = code;
   details.querySelector(".airport-city").textContent = airport.city;
   details.querySelector(".airport-name").textContent = airport.name;
-  details.querySelector(".airport-terminal").textContent = terminal;
+  ticket.querySelector(".ticket-" + side + "-terminal").textContent = terminal;
 }
 
 function renderFlights() {
@@ -339,6 +339,7 @@ function renderFlights() {
         date: group.date,
         number: flight.number,
         gateLabel: ticket.querySelector(".airport-gate"),
+        gateValue: ticket.querySelector(".gate-value"),
         gateCheckpoint: null,
         activeList: tickets,
         departureAt: Date.parse(departureDateTime)

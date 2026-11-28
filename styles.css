@@ -431,8 +431,52 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
 .ticket-airports { margin-top: 7px; }
 .airport-city { font-size: 15px; }
 .airport-name, .airport-terminal { color: var(--muted); font-size: 13px; }
-.airport-gate { color: var(--ticket-accent); font-size: 13px; font-weight: 650; }
+.ticket-terminal-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ticket-departure-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+}
+.ticket-terminal-row .airport-terminal { white-space: nowrap; }
+.airport-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.gate-value {
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ticket-tint);
+  color: var(--ticket-accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+  text-align: center;
+}
+.airport-gate[data-gate-state="pending"] .gate-value {
+  background: #f6ead4;
+  color: #80551a;
+  font-size: 12px;
+  font-weight: 650;
+}
 .expired-flights .airport-gate { display: none; }
+@media (max-width: 360px) {
+  .ticket-terminal-row { gap: 5px; }
+  .ticket-departure-details { column-gap: 4px; }
+  .ticket-terminal-row .airport-terminal { font-size: 12px; }
+  .airport-gate { gap: 4px; }
+}
 
 .bottom-nav {
   padding-bottom: env(safe-area-inset-bottom);

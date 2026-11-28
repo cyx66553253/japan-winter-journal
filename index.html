@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./assets/lucky-icon-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-icon-180.png" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=19">
+    <link rel="stylesheet" href="./styles.css?v=23">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -135,20 +135,24 @@
             <div class="ticket-origin">
               <strong class="airport-city"></strong>
               <span class="airport-name"></span>
-              <span class="airport-terminal"></span>
-              <span class="airport-gate" hidden></span>
             </div>
             <div class="ticket-destination">
               <strong class="airport-city"></strong>
               <span class="airport-name"></span>
-              <span class="airport-terminal"></span>
             </div>
+          </div>
+          <div class="ticket-terminal-row">
+            <div class="ticket-departure-details">
+              <span class="airport-terminal ticket-origin-terminal"></span>
+              <span class="airport-gate" data-gate-state="pending">登机口 <strong class="gate-value">待定</strong></span>
+            </div>
+            <span class="airport-terminal ticket-destination-terminal"></span>
           </div>
         </div>
       </article>
     </template>
 
-    <script src="./trip-data.js?v=20" defer></script>
-    <script src="./app.js?v=20" defer></script>
+    <script src="./trip-data.js?v=24" defer></script>
+    <script src="./app.js?v=23" defer></script>
   </body>
 </html>

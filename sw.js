@@ -1,11 +1,11 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v20";
+const CACHE_NAME = CACHE_PREFIX + "v24";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=19",
-  "./app.js?v=20",
-  "./trip-data.js?v=20",
+  "./styles.css?v=23",
+  "./app.js?v=23",
+  "./trip-data.js?v=24",
   "./manifest.webmanifest",
   "./assets/lucky-icon-180.png",
   "./assets/lucky-icon-192.png",
