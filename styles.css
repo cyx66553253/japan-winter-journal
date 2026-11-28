@@ -222,6 +222,9 @@ button { font: inherit; cursor: pointer; }
 .home-empty { margin: 0; color: var(--muted); font-size: 14px; }
 
 .home-explore { margin-top: 24px; }
+.offline-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 16px; }
+.offline-photos .quiet-button { min-height: 44px; }
+.offline-photos p { margin: 0; color: var(--muted); font-size: 12px; }
 .explore-list { display: grid; gap: 15px; }
 .explore-banner {
   position: relative;

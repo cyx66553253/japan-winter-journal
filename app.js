@@ -396,6 +396,10 @@ function renderExploreBanners() {
   }
 }
 
+function explorePhotoPath(spot, index) {
+  return `./assets/explore-${spot.photoId}-${index + 1}.jpg`;
+}
+
 function createExploreSpot(spot, guide, farther = false) {
   const card = exploreSpotTemplate.content.firstElementChild.cloneNode(true);
   const heading = card.querySelector(".explore-spot-heading");
@@ -436,7 +440,7 @@ function createExploreSpot(spot, guide, farther = false) {
     const figure = document.createElement("figure");
     const image = document.createElement("img");
     const caption = document.createElement("figcaption");
-    image.src = `./assets/explore-${spot.photoId}-${index + 1}.jpg`;
+    image.src = explorePhotoPath(spot, index);
     image.alt = "";
     image.loading = "lazy";
     image.decoding = "async";
@@ -703,7 +707,64 @@ installButton.addEventListener("click", async () => {
   installButton.hidden = true;
 });
 
+function setupOfflinePhotos() {
+  const controls = document.querySelector("#offlinePhotos");
+  const button = controls.querySelector("button");
+  const status = controls.querySelector("p");
+  const photos = [...new Set(exploreGuides.flatMap((guide) => guide.groups.flatMap(({ spots, farther }) =>
+    [...spots, ...farther].flatMap((spot) => spot.photoDescriptions.map((_, index) => explorePhotoPath(spot, index)))
+  )))];
+
+  async function missingPhotos() {
+    const saved = await Promise.all(photos.map((photo) => caches.match(photo)));
+    return photos.filter((_, index) => !saved[index]);
+  }
+
+  async function showOfflineStatus() {
+    if (!navigator.serviceWorker.controller || button.disabled) return;
+    try {
+      button.hidden = (await missingPhotos()).length === 0;
+      status.textContent = button.hidden ? "图片已保存，可离线查看" : "建议在 Wi-Fi 下保存";
+      controls.hidden = false;
+    } catch {
+      controls.hidden = true;
+    }
+  }
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const cache = await caches.open("winter-journal-assets-v1");
+      const missing = await missingPhotos();
+      let saved = photos.length - missing.length;
+      status.textContent = `正在保存 ${saved} / ${photos.length}`;
+      for (let start = 0; start < missing.length; start += 6) {
+        const batch = await Promise.allSettled(missing.slice(start, start + 6).map(async (photo) => {
+          const response = await fetch(photo, { signal: AbortSignal.timeout(12_000) });
+          if (!response.ok || response.redirected) throw new Error("Photo download failed");
+          if (!(await cache.match(photo))) await cache.put(photo, response);
+        }));
+        const completed = batch.filter(({ status }) => status === "fulfilled").length;
+        saved += completed;
+        status.textContent = `正在保存 ${saved} / ${photos.length}`;
+        if (!completed) break;
+      }
+      const remaining = (await missingPhotos()).length;
+      button.hidden = remaining === 0;
+      status.textContent = button.hidden ? "图片已保存，可离线查看" : `已保存 ${photos.length - remaining} / ${photos.length}，可继续保存`;
+    } catch {
+      status.textContent = "离线保存失败，请稍后重试";
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  navigator.serviceWorker.addEventListener("controllerchange", showOfflineStatus);
+  void showOfflineStatus();
+}
+
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  if ("caches" in window) setupOfflinePhotos();
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   });

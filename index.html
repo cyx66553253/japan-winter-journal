@@ -11,7 +11,7 @@
     <link rel="icon" href="./assets/lucky-globe-192.png?v=76" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=76" sizes="180x180">
     <link rel="stylesheet" href="./assets/leaflet-1.9.4.css">
-    <link rel="stylesheet" href="./styles.css?v=96">
+    <link rel="stylesheet" href="./styles.css?v=98">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -50,6 +50,10 @@
           <h2 class="home-section-title" id="homeExploreTitle">探索周边</h2>
           <div class="explore-list" id="exploreList"></div>
         </section>
+        <div class="offline-photos" id="offlinePhotos" hidden>
+          <button class="quiet-button" type="button">保存离线图片</button>
+          <p role="status"></p>
+        </div>
       </section>
 
       <section id="explore" aria-labelledby="exploreTitle" tabindex="-1" hidden>
@@ -392,6 +396,6 @@
 
     <script src="./trip-data.js?v=97" defer></script>
     <script src="./companions.js?v=76" defer></script>
-    <script src="./app.js?v=95" defer></script>
+    <script src="./app.js?v=98" defer></script>
   </body>
 </html>
