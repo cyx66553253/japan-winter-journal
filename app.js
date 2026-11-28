@@ -264,6 +264,27 @@ function formatDate(date) {
   return dateFormatter.format(new Date(date + "T00:00:00"));
 }
 
+function createMapLink(name, address, mapName = name) {
+  const url = new URL("https://www.google.com/maps/search/");
+  url.searchParams.set("api", "1");
+  url.searchParams.set("query", `${mapName} ${address}`);
+
+  const link = document.createElement("a");
+  link.className = "map-link";
+  link.href = url.href;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", `在 Google 地图中打开 ${name}`);
+
+  const icon = document.createElement("img");
+  icon.src = "./assets/google-maps-pin.png";
+  icon.alt = "";
+  icon.width = 22;
+  icon.height = 22;
+  link.append(icon);
+  return link;
+}
+
 function createPlanRow(plan) {
   const row = document.createElement("li");
   row.className = "plan-row";
@@ -288,6 +309,11 @@ function createPlanRow(plan) {
     address.lang = "ja";
     address.textContent = plan.address;
     row.append(address);
+
+    if (plan.category === "dining" || plan.category === "salon") {
+      row.classList.add("plan-row--with-map");
+      row.append(createMapLink(plan.place, plan.address, plan.mapName));
+    }
   }
 
   return row;
@@ -299,6 +325,7 @@ function renderStay(card, stay) {
   section.prepend(icon.cloneNode(true));
   section.querySelector("strong").textContent = stay.name;
   section.querySelector("p").textContent = stay.dates;
+  if (stay.address) section.append(createMapLink(stay.name, stay.address, stay.mapName));
   section.hidden = false;
 }
 

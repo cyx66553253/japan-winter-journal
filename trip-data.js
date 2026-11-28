@@ -61,10 +61,22 @@ const flightGroups = [
 ];
 
 const stays = {
-  tokyoStation: { name: "Karaksa Hotel Tokyo Station", category: "hotel", dates: "11/29", amount: "$290.33" },
-  hakone: { name: "Setsugetsuka Hakone", category: "onsen", dates: "11/30–12/01", amount: "$1,182.81" },
-  atami: { name: "Furuya Ryokan Atami", category: "onsen", dates: "12/02–12/03", amount: "$2,149.02" },
-  tokyoNiwa: { name: "Hotel Niwa Tokyo", category: "hotel", dates: "12/04–12/05", amount: "$858" }
+  tokyoStation: {
+    name: "Karaksa Hotel Tokyo Station", category: "hotel", dates: "11/29", amount: "$290.33",
+    address: "東京都中央区八重洲1-5-3"
+  },
+  hakone: {
+    name: "Setsugetsuka Hakone", category: "onsen", dates: "11/30–12/01", amount: "$1,182.81",
+    mapName: "箱根強羅温泉 季の湯 雪月花", address: "神奈川県足柄下郡箱根町強羅1300-34"
+  },
+  atami: {
+    name: "Furuya Ryokan Atami", category: "onsen", dates: "12/02–12/03", amount: "$2,149.02",
+    mapName: "熱海温泉 古屋旅館", address: "静岡県熱海市東海岸町5-24"
+  },
+  tokyoNiwa: {
+    name: "Hotel Niwa Tokyo", category: "hotel", dates: "12/04–12/05", amount: "$858",
+    mapName: "庭のホテル 東京", address: "東京都千代田区神田三崎町1-1-16"
+  }
 };
 
 const tripCityReadings = { 东京: "とうきょう", 箱根: "はこね", 热海: "あたみ" };
@@ -77,6 +89,7 @@ const tripDays = [
     stay: stays.tokyoStation,
     plans: [{
       time: "18:00", place: "SUSHI YOSHIKAWA EBISU", category: "dining",
+      mapName: "鮨よしかわ 恵比寿",
       address: "東京都渋谷区恵比寿1-6-3 ゼネラル恵比寿イースト1階"
     }]
   },
@@ -98,6 +111,7 @@ const tripDays = [
     plans: [
       {
         time: "18:00", place: "北海道 知梦仁 - 银座店", category: "dining",
+        mapName: "北海道 知夢仁 銀座店",
         address: "東京都中央区銀座8-2-1 ニッタビル 3F"
       },
       {
@@ -114,6 +128,7 @@ const tripDays = [
     plans: [
       {
         time: "10:00", place: "整体 王院長（セイタイ オウインチョウ）", category: "salon",
+        mapName: "整体 王院長",
         address: "東京都港区東麻布2丁目3-5 第一ビル4階"
       },
       {

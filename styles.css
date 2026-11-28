@@ -270,14 +270,36 @@ button { font: inherit; cursor: pointer; }
 .plan-title, .plan-address { grid-column: 3; overflow-wrap: anywhere; }
 .plan-title { font-size: 14px; font-weight: 600; }
 .plan-address { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.plan-row--with-map { grid-template-columns: max-content 17px minmax(0, 1fr) 44px; padding-block: 7px; }
+.plan-row > .map-link { grid-column: 4; grid-row: 1 / span 2; }
+
+.map-link {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+}
+.map-link::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  border: 1px solid #dce6ef;
+  border-radius: 8px;
+  background: #f7fafc;
+  content: "";
+}
+.map-link:is(:hover, :active)::before { background: #dce8f3; }
 
 .day-stay {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   margin-top: 12px;
-  padding: 11px;
+  padding: 8px 0 8px 11px;
   border-radius: 7px;
   background: #edf2f6;
 }
