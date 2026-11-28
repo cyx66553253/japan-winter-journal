@@ -1,10 +1,10 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v69";
+const CACHE_NAME = CACHE_PREFIX + "v70";
 const EXPLORE_PHOTO_PREFIX = new URL("./assets/explore-", self.location.href).pathname;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=69",
+  "./styles.css?v=70",
   "./app.js?v=69",
   "./trip-data.js?v=69",
   "./manifest.webmanifest?v=56",

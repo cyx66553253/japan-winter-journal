@@ -222,37 +222,37 @@ button { font: inherit; cursor: pointer; }
 .home-empty { margin: 0; color: var(--muted); font-size: 14px; }
 
 .home-explore { margin-top: 24px; }
-.explore-list { display: grid; gap: 13px; }
+.explore-list { display: grid; gap: 15px; }
 .explore-banner {
   position: relative;
   isolation: isolate;
   display: flex;
   align-items: end;
-  min-height: clamp(126px, 29vw, 155px);
+  min-height: clamp(166px, 39vw, 224px);
   overflow: hidden;
-  padding: clamp(16px, 3.6vw, 22px);
-  border-radius: 15px;
+  padding: clamp(17px, 4.3vw, 26px);
+  border-radius: 16px;
   background: #284752;
   color: var(--white);
   box-shadow: 0 5px 15px rgb(31 54 80 / .10);
 }
 .explore-banner img, .explore-banner::before { position: absolute; inset: 0; }
-.explore-banner img { z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
+.explore-banner img { z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 51%; }
 .explore-banner::before {
   z-index: -1;
-  background: linear-gradient(92deg, #142d30ea, #152f3480 51%, transparent 93%),
-    linear-gradient(0deg, #142d308c, transparent 64%);
+  background: linear-gradient(70deg, #142d30b8, #152f344d 48%, transparent 82%),
+    linear-gradient(0deg, #102b32df, #102b3240 46%, transparent 78%);
   content: "";
 }
-.explore-banner[data-guide="atami"] img { object-position: center 63%; }
+.explore-banner[data-guide="atami"] img { object-position: center 57%; }
 .explore-banner[data-guide="atami"]::before {
-  background: linear-gradient(92deg, #1b2a42ed, #253a5677 51%, transparent 93%),
-    linear-gradient(0deg, #1f324e88, transparent 64%);
+  background: linear-gradient(70deg, #1b2a42bd, #253a564d 48%, transparent 82%),
+    linear-gradient(0deg, #162944e0, #1f324e40 46%, transparent 78%);
 }
 .explore-banner-copy { display: grid; gap: 6px; }
-.explore-banner-region { color: #ffe8c9; font-size: 11px; font-weight: 600; letter-spacing: .12em; }
-.explore-banner-copy strong { font-size: clamp(22px, 5vw, 28px); font-weight: 650; line-height: 1.16; letter-spacing: .035em; }
-.explore-banner-summary { color: #f2f7fa; font-size: 12px; line-height: 1.4; }
+.explore-banner-region { color: #ffe8c9; font-size: 12px; font-weight: 600; letter-spacing: .12em; }
+.explore-banner-copy strong { font-size: clamp(26px, 6.1vw, 34px); font-weight: 650; line-height: 1.16; letter-spacing: .035em; }
+.explore-banner-summary { color: #f2f7fa; font-size: 13px; line-height: 1.4; }
 .explore-banner:focus-visible strong { text-decoration: underline; text-underline-offset: 4px; }
 
 #explore {
