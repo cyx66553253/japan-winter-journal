@@ -2,21 +2,25 @@ const flightAirports = {
   HKG: {
     city: "香港",
     name: "香港国际机场",
-    utcOffset: "+08:00"
+    utcOffset: "+08:00",
+    departuresUrl: "https://www.hongkongairport.com/tc/flights/departures/passenger.page"
   },
   NRT: {
     city: "东京",
     name: "成田国际机场",
-    utcOffset: "+09:00"
+    utcOffset: "+09:00",
+    departuresUrl: "https://www.narita-airport.jp/ja/flight/dep-search/"
   },
   SIN: {
     city: "新加坡",
     name: "樟宜机场",
-    utcOffset: "+08:00"
+    utcOffset: "+08:00",
+    departuresUrl: "https://www.changiairport.com/en/fly/flight-information/departures.html"
   }
 };
 
 const flightGateCheckpoints = [1, 1.5, 2, 4, 12, 24];
+const flightGateRetrySeconds = 300;
 const millisecondsPerHour = 3_600_000;
 
 function flightGateCheckpoint(timeUntilDeparture) {
@@ -37,6 +41,7 @@ const flightGroups = [
       {
         airline: "ANA", number: "NH802", depart: "06:35", arrive: "14:30",
         origin: "SIN", destination: "NRT", departureTerminal: "T2 航站楼", arrivalTerminal: "T1 南翼",
+        gateReference: { gate: "E8", checkedAt: "2026-11-29T03:11:00+08:00" },
         theme: "ana"
       },
       {
@@ -991,6 +996,7 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     flightGroups,
     flightGateCheckpoints,
+    flightGateRetrySeconds,
     flightGateCheckpoint,
     flightDepartureDateTime,
     millisecondsPerHour

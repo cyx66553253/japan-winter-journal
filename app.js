@@ -155,52 +155,70 @@ function updateTripProgress(timestamp) {
   });
 }
 
-function renderDepartureGate(flight, gate) {
-  const hasGate = typeof gate === "string" && gate.length > 0;
-  flight.gateValue.textContent = hasGate ? gate : "待定";
-  flight.gateLabel.dataset.gateState = hasGate ? "available" : "pending";
+function renderDepartureGate(flight, gate, state = gate ? "available" : "pending") {
+  const missing = state === "unavailable" ? "未获取" : "待定";
+  flight.gateValue.textContent = state === "stale" ? "上次 " + gate : gate ?? missing;
+  flight.gateLabel.dataset.gateState = state;
+  const referenceTime = state === "stale" && !flight.lastGate && flight.gateReference?.checkedAt.slice(11, 16);
+  flight.gateLabel.title = referenceTime
+    ? referenceTime + " 核对 · 查看机场实时离港信息"
+    : "查看机场实时离港信息";
 }
 
-async function loadDepartureGate(flight, checkpoint) {
+async function loadDepartureGate(flight, checkpoint, isRetry = false) {
   const cacheKey = "flight-gate-v1:" + flight.date + ":" + flight.number + ":" + checkpoint;
+  let cachedGate;
   try {
-    const cached = localStorage.getItem(cacheKey);
-    if (cached !== null) {
-      renderDepartureGate(flight, JSON.parse(cached).gate);
-      return;
-    }
+    cachedGate = JSON.parse(localStorage.getItem(cacheKey))?.gate;
   } catch {
     // The shared CDN cache still works if browser storage is unavailable.
   }
 
   const query = new URLSearchParams({ flight: flight.number, date: flight.date, checkpoint: String(checkpoint) });
-  try {
-    const response = await fetch("./api/flight-status?" + query, { signal: AbortSignal.timeout(9_000) });
-    if (!response.ok) return;
-    const { status, gate } = await response.json();
-    if (status !== "ok" && status !== "unavailable") return;
-    if (flight.gateCheckpoint === checkpoint) renderDepartureGate(flight, gate);
+  const result = typeof cachedGate === "string" && cachedGate
+    ? { status: "ok", gate: cachedGate }
+    : await fetch("./api/flight-status?" + query, { signal: AbortSignal.timeout(9_000) })
+      .then((response) => response.ok ? response.json() : { status: "unavailable" })
+      .catch(() => ({ status: "unavailable" }));
+  if (flight.gateCheckpoint !== checkpoint) return;
+  const { status, gate } = result ?? {};
 
+  if (status === "ok" && typeof gate === "string" && gate) {
+    flight.lastGate = gate;
+    renderDepartureGate(flight, gate);
     try {
       localStorage.setItem(cacheKey, JSON.stringify({ gate }));
     } catch {
       // Reading the trip does not depend on storage permissions.
     }
-  } catch {
-    // The rest of each flight card is already available offline.
+    return;
+  }
+
+  if (status === "ok") flight.lastGate = null;
+  const lastKnownGate = flight.lastGate ?? flight.gateReference?.gate;
+  if (lastKnownGate) {
+    renderDepartureGate(flight, lastKnownGate, "stale");
+  } else {
+    renderDepartureGate(flight, null, status === "ok" || status === "waiting" ? "pending" : "unavailable");
+  }
+  if (!isRetry && checkpoint <= 4) {
+    flight.gateRetryAt = Date.now() + flightGateRetrySeconds * 1_000;
   }
 }
 
 function updateDepartureGates(timestamp) {
-  if (previewTime !== null || location.protocol !== "https:") return;
+  if (previewTime !== null || !window.isSecureContext) return;
 
   for (const flight of renderedFlights) {
     const checkpoint = flightGateCheckpoint(flight.departureAt - timestamp);
-    if (flight.gateCheckpoint === checkpoint) continue;
-
-    flight.gateCheckpoint = checkpoint;
-    renderDepartureGate(flight, null);
-    if (checkpoint !== null) void loadDepartureGate(flight, checkpoint);
+    if (flight.gateCheckpoint !== checkpoint) {
+      flight.gateCheckpoint = checkpoint;
+      flight.gateRetryAt = null;
+      if (checkpoint !== null) void loadDepartureGate(flight, checkpoint);
+    } else if (flight.gateRetryAt !== null && timestamp >= flight.gateRetryAt) {
+      flight.gateRetryAt = null;
+      void loadDepartureGate(flight, checkpoint, true);
+    }
   }
 }
 
@@ -676,17 +694,25 @@ function renderFlights() {
       const expiredDate = ticket.querySelector(".ticket-expired-date");
       expiredDate.dateTime = group.date;
       expiredDate.textContent = flightDate;
-      renderedFlights.push({
+      const gateLabel = ticket.querySelector(".airport-gate");
+      gateLabel.href = flightAirports[flight.origin].departuresUrl;
+      const gateReference = Date.parse(flight.gateReference?.checkedAt) <= Date.now() ? flight.gateReference : null;
+      const renderedFlight = {
         ticket,
         expiredDate,
         date: group.date,
         number: flight.number,
-        gateLabel: ticket.querySelector(".airport-gate"),
+        gateLabel,
         gateValue: ticket.querySelector(".gate-value"),
         gateCheckpoint: null,
+        gateRetryAt: null,
+        lastGate: null,
+        gateReference,
         activeList: tickets,
         departureAt: Date.parse(departureDateTime)
-      });
+      };
+      if (gateReference) renderDepartureGate(renderedFlight, gateReference.gate, "stale");
+      renderedFlights.push(renderedFlight);
       tickets.append(ticket);
     }
 

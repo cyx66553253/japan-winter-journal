@@ -1,15 +1,15 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v98";
+const CACHE_NAME = CACHE_PREFIX + "v99";
 const ASSET_CACHE = "winter-journal-assets-v1";
 const ASSET_PREFIX = new URL("./assets/", self.location.href).pathname;
 const API_PREFIX = new URL("./api/", self.location.href).pathname;
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=98",
-  "./app.js?v=98",
+  "./styles.css?v=99",
+  "./app.js?v=99",
   "./companions.js?v=76",
-  "./trip-data.js?v=97",
+  "./trip-data.js?v=99",
   "./manifest.webmanifest?v=76"
 ];
 const SHELL_URLS = new Set(APP_SHELL.map((path) => new URL(path, self.location.href).href));

@@ -3,6 +3,7 @@ import tripData from "../trip-data.js";
 const {
   flightGroups,
   flightGateCheckpoints,
+  flightGateRetrySeconds,
   flightGateCheckpoint,
   flightDepartureDateTime,
   millisecondsPerHour
@@ -16,39 +17,79 @@ const plannedFlights = flightGroups.flatMap(({ date, flights }) => flights.map((
 })));
 const lookups = new Map();
 
-function jsonReply(status, gate = null, cacheSeconds = 0) {
+function jsonReply(status, gate = null, cacheSeconds = 0, reason) {
   const headers = cacheSeconds > 0
     ? {
       "Cache-Control": "public, max-age=" + cacheSeconds,
       "Vercel-CDN-Cache-Control": "public, s-maxage=" + cacheSeconds
     }
     : { "Cache-Control": "no-store" };
-  return Response.json({ status, gate }, { headers });
+  return Response.json({ status, gate, reason }, { headers });
 }
 
-async function fetchDepartureGate(flight, apiKey) {
+function normalizeGate(value) {
+  const gate = typeof value === "string" ? value.trim().toUpperCase() : "";
+  return /^(?=.*[A-Z0-9])[A-Z0-9 -]{1,12}$/.test(gate) && !["TBD", "N/A", "NA"].includes(gate) ? gate : null;
+}
+
+async function fetchHongKongGate(flight) {
+  const url = new URL("https://www.hongkongairport.com/flightinfo-rest/rest/flights");
+  url.search = new URLSearchParams({ date: flight.date, lang: "en", cargo: "false", arrival: "false" });
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(3_000) });
+    if (!response.ok) return null;
+    const days = await response.json();
+    const day = days.find((entry) => entry.date === flight.date && entry.arrival === false && entry.cargo === false);
+    const match = day?.list?.find((entry) => entry.destination?.includes(flight.destination) &&
+      entry.flight?.some(({ no }) => no?.replace(/\s/g, "") === flight.number));
+    return match ? { status: "ok", gate: normalizeGate(match.gate) } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchAviationstackGate(flight, apiKey) {
+  if (!apiKey) return { status: "unconfigured", gate: null };
   const url = new URL("https://api.aviationstack.com/v1/flights");
   url.searchParams.set("access_key", apiKey);
   url.searchParams.set("flight_iata", flight.number);
-  const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
-  if (!response.ok) return null;
+  let response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(4_000) });
+  } catch (error) {
+    return { status: "unavailable", gate: null, reason: error.name === "TimeoutError" ? "upstream_timeout" : "upstream_network" };
+  }
 
-  const payload = await response.json();
-  if (!Array.isArray(payload.data)) return null;
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || !Array.isArray(payload?.data)) {
+    const providerCode = payload?.error?.code;
+    const knownCodes = ["invalid_access_key", "inactive_user", "usage_limit_reached", "function_access_restricted", "https_access_restricted", "rate_limit_reached"];
+    const reason = knownCodes.includes(providerCode)
+      ? providerCode
+      : response.ok ? "upstream_invalid_response" : "upstream_http_" + response.status;
+    return { status: "unavailable", gate: null, reason };
+  }
 
   const match = payload.data.find((item) => {
     const scheduledAt = Date.parse(item?.departure?.scheduled);
     const sameDeparture = item?.flight_date === flight.date ||
       Math.abs(scheduledAt - flight.departureAt) < 4 * millisecondsPerHour;
     return sameDeparture &&
-      item?.flight?.iata?.toUpperCase() === flight.number &&
-      item?.departure?.iata?.toUpperCase() === flight.origin &&
-      item?.arrival?.iata?.toUpperCase() === flight.destination;
+      typeof item?.flight?.iata === "string" && item.flight.iata.toUpperCase() === flight.number &&
+      typeof item?.departure?.iata === "string" && item.departure.iata.toUpperCase() === flight.origin &&
+      typeof item?.arrival?.iata === "string" && item.arrival.iata.toUpperCase() === flight.destination;
   });
-  const value = match?.departure?.gate;
-  const gate = typeof value === "string" ? value.trim().toUpperCase() : "";
-  const validGate = /^(?=.*[A-Z0-9])[A-Z0-9 -]{1,12}$/.test(gate);
-  return { gate: validGate ? gate : null };
+  return { status: "ok", gate: normalizeGate(match?.departure?.gate) };
+}
+
+async function fetchDepartureGate(flight, apiKey) {
+  if (flight.origin === "HKG") {
+    const official = await fetchHongKongGate(flight);
+    if (official) return official;
+  }
+  const result = await fetchAviationstackGate(flight, apiKey);
+  if (result.reason) console.warn("Flight gate lookup failed", flight.number, flight.date, result.reason);
+  return result;
 }
 
 export default {
@@ -58,8 +99,7 @@ export default {
     }
     const apiKey = process.env.AVIATIONSTACK_API_KEY?.trim();
     const url = new URL(request.url);
-    if (!apiKey) return jsonReply("unconfigured");
-    if (!url.search) return jsonReply("ready");
+    if (!url.search) return jsonReply(apiKey ? "ready" : "unconfigured");
 
     const number = url.searchParams.get("flight");
     const date = url.searchParams.get("date");
@@ -75,11 +115,14 @@ export default {
     if (flightGateCheckpoint(flight.departureAt - now) !== checkpoint) return jsonReply("waiting");
 
     const cacheKey = query.toString();
-    if (!lookups.has(cacheKey)) lookups.set(cacheKey, fetchDepartureGate(flight, apiKey).catch(() => null));
+    if (!lookups.has(cacheKey)) {
+      lookups.set(cacheKey, fetchDepartureGate(flight, apiKey).finally(() => lookups.delete(cacheKey)));
+    }
     const result = await lookups.get(cacheKey);
     const nextCheckpoint = flightGateCheckpoints[flightGateCheckpoints.indexOf(checkpoint) - 1] ?? 0;
     const cacheUntil = flight.departureAt - nextCheckpoint * millisecondsPerHour;
     const cacheSeconds = Math.max(1, Math.floor((cacheUntil - Date.now()) / 1_000));
-    return jsonReply(result ? "ok" : "unavailable", result?.gate ?? null, cacheSeconds);
+    const ttl = result.gate ? cacheSeconds : Math.min(cacheSeconds, flightGateRetrySeconds);
+    return jsonReply(result.status, result.gate, ttl, result.reason);
   }
 };
