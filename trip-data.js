@@ -205,8 +205,8 @@ const tripDays = [
         note: `${flight.arrivalTerminal} · 入境取行李`
       })).sort((a, b) => a.time.localeCompare(b.time)),
       {
-        time: "15:25", place: "成田机场 T1 · 会合（预计）", category: "train",
-        note: "在 T1 中央楼 B1 的 JR 售票处（闸机外）碰面 · 从 T2 一楼 8 或 18 号站搭免费接驳车，约 10 分钟到 T1"
+        time: "15:25", place: "成田机场", category: "train",
+        note: "T1 B1 · JR 售票处（闸机外）碰面\nT2 一楼 8／18 号站 · 免费接驳车约 10 分钟"
       },
       {
         time: "15:44", place: "成田特快", category: "train",
@@ -214,10 +214,10 @@ const tripDays = [
         schedule: naritaTokyoSchedule
       },
       {
-        time: "16:45", place: "东京站 · 步行去酒店", category: "train",
-        note: "从八重洲北口出站"
+        time: "16:45", place: "东京站", category: "train",
+        note: "从八重洲北口出站 · 步行去酒店"
       },
-      { time: "17:15", place: "酒店出发 · JR 山手线", category: "train" },
+      { time: "17:15", place: "JR 山手线", category: "train", note: "酒店出发" },
       {
         time: "18:00", place: "SUSHI YOSHIKAWA EBISU", category: "dining",
         mapName: "鮨よしかわ 恵比寿",
@@ -236,37 +236,37 @@ const tripDays = [
         address: "東京都港区南青山3-13-22 善光堂ビル2F"
       },
       {
-        time: "14:30", place: "表参道 · 出租车出发", category: "taxi",
-        note: "前往品川站港南口 · 约 20–30 分钟"
+        time: "14:30", place: "表参道 · 出租车", category: "taxi",
+        note: "出发前往品川站港南口 · 约 20–30 分钟"
       },
       {
-        time: "15:34", place: "品川站上车", category: "train",
-        note: "东海道新干线 · こだま 837 号 · 24 号站台",
+        time: "15:34", place: "东海道新干线 · 品川站上车", category: "train",
+        note: "こだま 837 号 · 24 号站台",
         schedule: shinagawaOdawaraSchedule
       },
       {
         time: "16:00", place: "小田原站下车", category: "train"
       },
       {
-        time: "16:05", place: "小田原站 · 出租车出发", category: "taxi",
-        note: "前往季の湯 雪月花 · 预计 16:40–16:50 抵达"
+        time: "16:05", place: "小田原站 · 出租车", category: "taxi",
+        note: "出发前往季の湯 雪月花 · 预计 16:40–16:50 抵达"
       }
     ]
   },
   {
     date: "2026-12-01", city: "箱根", cover: "hakone-ashi", stay: stays.hakone,
-    plans: [{ time: "10:00", place: "预约出租车", category: "reception" }]
+    plans: [{ time: "10:00", place: "箱根雪月花 · 前台", category: "reception", note: "预约出租车" }]
   },
   {
     date: "2026-12-02",
     city: "热海",
     cover: "atami-coast",
     stay: stays.atami,
-    plans: [{ time: "11:00", place: "出租车直达", category: "taxi", note: "季の湯 雪月花 → 古屋旅館", noteLang: "ja" }]
+    plans: [{ time: "11:00", place: "出租车", category: "taxi", note: "季の湯 雪月花 → 古屋旅館 · 直达" }]
   },
   {
     date: "2026-12-03", city: "热海", cover: "atami-coast", stay: stays.atami,
-    plans: [{ time: "10:00", place: "预约出租车", category: "reception" }]
+    plans: [{ time: "10:00", place: "古屋旅馆 · 前台", category: "reception", note: "预约出租车" }]
   },
   {
     date: "2026-12-04",
@@ -275,18 +275,18 @@ const tripDays = [
     stay: stays.tokyoNiwa,
     plans: [
       {
-        time: "11:00", place: "古屋旅馆 · 出租车出发", category: "taxi"
+        time: "11:00", place: "古屋旅馆 · 出租车", category: "taxi", note: "出发"
       },
       {
-        time: "11:32", place: "热海站上车", category: "train",
-        note: "东海道新干线 · こだま 810 号 · 7 号站台",
+        time: "11:32", place: "东海道新干线 · 热海站上车", category: "train",
+        note: "こだま 810 号 · 7 号站台",
         schedule: atamiTokyoSchedule
       },
       {
         time: "12:18", place: "东京站下车", category: "train"
       },
       {
-        time: "18:00", place: "北海道 知梦仁 - 银座店", category: "dining",
+        time: "18:00", place: "北海道 知梦仁 · 银座店", category: "dining",
         mapName: "北海道 知夢仁 銀座店",
         address: "東京都中央区銀座8-2-1 ニッタビル 3F"
       },
@@ -303,17 +303,19 @@ const tripDays = [
     stay: stays.tokyoNiwa,
     plans: [
       {
-        time: "10:00", place: "整体 王院長（セイタイ オウインチョウ）", category: "salon", lang: "ja",
+        time: "10:00", place: "整体 王院長", category: "salon", lang: "ja",
+        note: "セイタイ オウインチョウ", noteLang: "ja",
         mapName: "整体 王院長",
         address: "東京都港区東麻布2丁目3-5 第一ビル4階"
       },
       {
-        time: "16:30", place: "YOASOBI 演唱会到场", category: "concert",
-        address: "東京ドーム（Tokyo Dome） · 東京都文京区後楽1-3-61",
+        time: "16:30", place: "东京巨蛋", category: "concert",
+        note: "YOASOBI 演唱会到场",
+        address: "東京都文京区後楽1-3-61",
         mapQuery: "東京ドーム 東京都文京区後楽1-3-61"
       },
       {
-        time: "18:00", place: "YOASOBI 巡回演唱会「超惑星」开场", category: "concert"
+        time: "18:00", place: "YOASOBI 巡回演唱会「超惑星」", category: "concert", note: "演出开场"
       }
     ]
   },
@@ -323,16 +325,16 @@ const tripDays = [
     cover: "tokyo-departure",
     preFlightPlans: [
       {
-        time: "11:00", place: "Hotel Niwa Tokyo · 出租车出发", category: "taxi",
-        note: "出租车前往京成上野站 · 约 15 分钟"
+        time: "11:00", place: "Hotel Niwa Tokyo · 出租车", category: "taxi",
+        note: "出发前往京成上野站 · 约 15 分钟"
       },
       {
-        time: "11:37", place: "京成上野站上车", category: "train",
-        note: "Skyliner 139 号 · 直达成田机场第 1 航站楼"
+        time: "11:37", place: "Skyliner · 京成上野站上车", category: "train",
+        note: "139 号 · 直达成田机场 T1"
       },
       {
-        time: "12:25", place: "成田机场第 1 航站楼下车", category: "train",
-        note: "ZIPAIR 值机 · T1 北翼 4 楼"
+        time: "12:25", place: "成田机场下车", category: "train",
+        note: "T1 · 前往北翼 4 楼办理 ZIPAIR 值机"
       }
     ]
   }
@@ -350,9 +352,9 @@ const exploreGuides = [
     image: "./assets/hakone-ashi.jpg",
     origin: "季の湯 雪月花 神奈川県足柄下郡箱根町強羅1300-34",
     routes: [
-      ["11 月 30 日 · 傍晚到强罗", "从小田原进山后先入住。旅馆离强罗站约 1 分钟，放好行李就可以去泡汤。"],
-      ["12 月 1 日 · 强罗慢慢逛", "10:00 请前台预约次日出租车，11:00 去田村银胜亭吃午餐。下午留给雕刻之森，或者把强罗公园和玻璃手作排在一起。"],
-      ["晴天备选 · 大涌谷", "想看火山和富士山的话，12 月 1 日留半天给缆车。出门前看能见度和运行状态，12 月 2 日 11:00 要从旅馆出发去热海。"]
+      ["箱根雪月花", "11 月 30 日傍晚 · 从小田原进山到强罗后先入住。旅馆离强罗站约 1 分钟，放好行李就可以去泡汤。"],
+      ["强罗", "12 月 1 日 · 10:00 请前台预约次日出租车，11:00 去田村银胜亭吃午餐。下午留给雕刻之森，或者把强罗公园和玻璃手作排在一起。"],
+      ["大涌谷", "晴天备选 · 想看火山和富士山的话，12 月 1 日留半天给缆车。出门前看能见度和运行状态，12 月 2 日 11:00 要从旅馆出发去热海。"]
     ],
     groups: [
       {
@@ -452,7 +454,7 @@ const exploreGuides = [
           {
             // 照片 1 https://godai-fukuan.com/menu_img/%E3%81%9B%E3%81%84%E3%82%8D.JPG
             // 照片 2 https://stat.ameba.jp/user_images/20231104/10/namahamayuka/ba/ea/j/o1080081015359863630.jpg
-            name: "箱根荞麦 · 五代福庵",
+            name: "五代福庵",
             localName: "箱根そば 五代福庵",
             address: "神奈川県足柄下郡箱根町強羅1300-276",
             access: "步行约 3–5 分钟",
@@ -484,7 +486,7 @@ const exploreGuides = [
           {
             // 照片 1 https://image.co-trip.jp/common/userpost/images_l/201902/1020334726261347.jpg
             // 照片 2 https://naraya-cafe.com/wp-content/uploads/2014/07/cafe-1024x683.jpg
-            name: "NARAYA CAFE 足汤",
+            name: "NARAYA CAFE",
             localName: "NARAYA CAFE",
             address: "神奈川県足柄下郡箱根町宮ノ下404-13",
             mode: "transit",
@@ -516,11 +518,11 @@ const exploreGuides = [
           {
             // 照片 1 https://tblg.k-img.com/restaurant/images/Rvw/127995/640x640_rect_127995340.jpg
             // 照片 2 https://www.yoshiike.org/_img/area_guide/img_5.jpg
-            name: "箱根汤本 · はつ花 本店",
+            name: "はつ花 本店",
             localName: "はつ花そば 本店",
             address: "神奈川県足柄下郡箱根町湯本635",
             mode: "transit",
-            access: "登山电车＋步行约 40–50 分钟",
+            access: "箱根汤本 · 登山电车＋步行约 40–50 分钟",
             hours: ["10:00–19:00 · 18:45 截单", "10:00–19:00 · 18:45 截单"],
             tags: [["seasonal", "汤本山药荞麦"]],
             photoId: "hatsuhana",
@@ -548,11 +550,11 @@ const exploreGuides = [
           {
             // 照片 1 https://image.jimcdn.com/app/cms/image/transf/dimension=294x10000:format=jpg/path/sc95f1a6bf50840d2/image/i0967562cb736f8c5/version/1599810047/image.jpg
             // 照片 2 https://www.hakone.or.jp/files/7118/w016_2020122210052590690.jpg
-            name: "仙石原 · 荞麦九十九",
+            name: "荞麦九十九",
             localName: "じねんじょ蕎麦 箱根 九十九",
             address: "神奈川県足柄下郡箱根町仙石原917-11",
             mode: "driving",
-            access: "出租车约 15–25 分钟",
+            access: "仙石原 · 出租车约 15–25 分钟",
             hours: ["10:00–20:00 · 19:30 截单", "10:00–20:00 · 19:30 截单"],
             tags: [["seasonal", "山药芝麻荞麦"]],
             photoId: "tsukumo",
@@ -683,9 +685,9 @@ const exploreGuides = [
     image: "./assets/atami-coast.jpg",
     origin: "古屋旅館 静岡県熱海市東海岸町5-24",
     routes: [
-      ["12 月 2 日 · 入住前后看海", "中午到热海，可先在银座吃点东西、去海边走走。想看 MOA 美术馆就放在今天下午，它周四休馆。"],
-      ["12 月 3 日 · 神社、银座和红叶", "10:00 请前台预约次日出租车。随后去来宫神社，午饭回银座吃海鲜。下午到梅园看红叶，想看亮灯可以待到 16:30。"],
-      ["下雨备选 · 起云阁", "12 月 3 日可改逛起云阁的日式房间和洋馆，回来吃栗子甜点。12 月 4 日 11:00 离开旅馆，早上想再走一段就去海边。"]
+      ["热海银座 · 阳光海滩", "12 月 2 日中午抵达 · 入住前后可以在银座吃点东西、去海边走走。想看 MOA 美术馆就放在今天下午，它周四休馆。"],
+      ["来宫神社 · 热海银座 · 热海梅园", "12 月 3 日 · 10:00 请前台预约次日出租车。随后去来宫神社，午饭回银座吃海鲜。下午到梅园看红叶，想看亮灯可以待到 16:30。"],
+      ["起云阁", "下雨备选 · 12 月 3 日可改逛起云阁的日式房间和洋馆，回来吃栗子甜点。12 月 4 日 11:00 离开旅馆，早上想再走一段就去海边。"]
     ],
     groups: [
       {
@@ -755,10 +757,10 @@ const exploreGuides = [
           {
             // 照片 1 https://old.izu-navi.com/wp-content/uploads/2022/09/wantanya03.jpg
             // 照片 2 https://d5h8oiuyizk1v.cloudfront.net/medium_0002_02_wantan_d2eab63290.jpg
-            name: "渚町 · わんたんや",
+            name: "わんたんや",
             localName: "わんたんや",
             address: "静岡県熱海市渚町10-14",
-            access: "步行约 5–8 分钟",
+            access: "渚町 · 步行约 5–8 分钟",
             hours: ["11:30–16:00 · 售完即止", null],
             tags: [["seasonal", "热海云吞面老店"]],
             photoId: "wonton",
@@ -770,7 +772,7 @@ const exploreGuides = [
           {
             // 照片 1 https://restaurant-scott.com/img/img_top_menu05.jpg
             // 照片 2 https://restaurant-scott.com/img/img_top_main03.jpg
-            name: "热海洋食 · Scott",
+            name: "Scott",
             localName: "レストラン スコット",
             address: "静岡県熱海市渚町10-13",
             access: "步行约 5–8 分钟",
@@ -785,7 +787,7 @@ const exploreGuides = [
           {
             // 照片 1 https://www.atami-butter-an.com/images/menu/photo_l01.jpg
             // 照片 2 https://www.atami-butter-an.com/images/information/img_202108.jpg
-            name: "又一庵 · 热海黄油红豆面包",
+            name: "又一庵 · 热海ばたーあん",
             localName: "又一庵謹製 熱海ばたーあん",
             address: "静岡県熱海市田原本町5-11",
             access: "步行约 13–18 分钟 · 上坡",
@@ -817,11 +819,11 @@ const exploreGuides = [
           {
             // 照片 1 https://sho-gyo.com/serviceimg/gourmet/308807/pg-1537963219137-4901.jpg
             // 照片 2 https://sho-gyo.com/serviceimg/gourmet/308807/info.jpg
-            name: "网代渔港 · 笑ぎょ",
+            name: "笑ぎょ",
             localName: "海の味処 笑ぎょ",
             address: "静岡県熱海市網代55-8 2F",
             mode: "transit",
-            access: "巴士约 30–45 分钟",
+            access: "网代渔港 · 巴士约 30–45 分钟",
             hours: [null, "11:30–15:00 / 17:00–20:00"],
             tags: [["google", "Google 3.8"], ["seasonal", "渔港地鱼料理"]],
             photoId: "shogyo", photoDescriptions: ["网代地鱼刺身", "餐厅内的渔港景色"],
@@ -833,11 +835,11 @@ const exploreGuides = [
           {
             // 照片 1 https://www.tagasoba.jp/wp-content/uploads/top_img002.jpg
             // 照片 2 https://www.tagasoba.jp/wp-content/uploads/image5.jpg
-            name: "伊豆多贺 · 蕎麦処 多賀",
+            name: "蕎麦処 多賀",
             localName: "蕎麦処 多賀",
             address: "静岡県熱海市上多賀798",
             mode: "transit",
-            access: "巴士＋步行约 25–40 分钟",
+            access: "伊豆多贺 · 巴士＋步行约 25–40 分钟",
             hours: ["11:00–15:00", null],
             tags: [["seasonal", "古民家手打荞麦"]],
             photoId: "taga",
@@ -885,7 +887,7 @@ const exploreGuides = [
           {
             // 照片 1 https://image.asoview-media.com/image/production/acp/3000023148/48f304c7-87b9-4ebc-80b4-6508e396505e.jpg
             // 照片 2 https://images.keizai.biz/atami_keizai/photonews/1613946149_b.jpg
-            name: "ACAO FOREST 香草手作",
+            name: "ACAO FOREST",
             localName: "ACAO FOREST ハーブワークショップ",
             address: "静岡県熱海市上多賀1027-8",
             mapName: "ACAO FOREST",
@@ -894,7 +896,7 @@ const exploreGuides = [
             hours: ["09:30 起 · 手作 16:00 截单", "09:30 起 · 手作 16:00 截单"],
             tags: [["google", "园区 Google 3.9"], ["seasonal", "亲子手作"]],
             photoId: "acao", photoDescriptions: ["香草手作材料", "面海的 COEDA HOUSE"],
-            description: "用精油、干花和香草做香氛或浴盐。天气好可以顺便逛丘陵花园，在面海的 COEDA HOUSE 休息。",
+            description: "香草手作体验可以用精油、干花和香草做香氛或浴盐。天气好可以顺便逛丘陵花园，在面海的 COEDA HOUSE 休息。",
             tip: "选择只做手作可免付园区门票，项目接待和花园时间分开。可在旅馆附近的「東銀座」搭往网代的巴士。",
             // 体验项目 https://acao.jp/forest/herb-workshop
             // 冬季时间与交通 https://www.ataminews.gr.jp/spot/7

@@ -314,6 +314,17 @@ function formatDate(date) {
   return dateFormatter.format(new Date(date + "T00:00:00"));
 }
 
+function appendPlanDetails(container, plan, className) {
+  for (const [text, lang] of [[plan.note, plan.noteLang], [plan.address, "ja"]]) {
+    if (!text) continue;
+    const detail = document.createElement("span");
+    detail.className = className;
+    detail.textContent = text;
+    if (lang) detail.lang = lang;
+    container.append(detail);
+  }
+}
+
 function createHomePlan(plan) {
   const card = homePlanTemplate.content.firstElementChild.cloneNode(true);
   card.querySelector(".home-plan-date").textContent = formatDate(plan.date).replace("日周", "日 周");
@@ -328,12 +339,7 @@ function createHomePlan(plan) {
   const emblem = card.querySelector(".home-plan-emblem");
   if (icon) emblem.append(icon.cloneNode(true));
 
-  const detail = card.querySelector(".home-plan-detail");
-  const description = plan.route ?? plan.note ?? plan.address;
-  detail.textContent = description ?? "";
-  detail.hidden = !description;
-  if (plan.noteLang) detail.lang = plan.noteLang;
-  else if (description && description === plan.address) detail.lang = "ja";
+  appendPlanDetails(title.parentElement, plan, "home-plan-detail");
   return card;
 }
 
@@ -533,14 +539,7 @@ function createPlanRow(plan) {
   if (plan.lang) title.lang = plan.lang;
   row.append(title);
 
-  const detail = plan.note ?? plan.address;
-  if (detail) {
-    const address = document.createElement("span");
-    address.className = "plan-address";
-    if (plan.address || plan.noteLang) address.lang = plan.noteLang ?? "ja";
-    address.textContent = detail;
-    row.append(address);
-  }
+  appendPlanDetails(row, plan, "plan-address");
 
   if (plan.address && (plan.mapQuery || plan.category === "dining" || plan.category === "salon")) {
     const query = plan.mapQuery ?? `${plan.mapName ?? plan.place} ${plan.address}`;
@@ -578,9 +577,9 @@ function getDayPlans(day) {
   const flightPlans = flights.map((flight) => ({
     time: flight.depart,
     dateTime: flightDepartureDateTime(day.date, flight),
-    place: flight.airline + " " + flight.number,
+    place: `${flight.airline} ${flight.number}`,
     category: "flight",
-    route: `${flightAirports[flight.origin].city} → ${flightAirports[flight.destination].city}`
+    note: `${flightAirports[flight.origin].city} → ${flightAirports[flight.destination].city} · ${flight.departureTerminal}`
   }));
   return [...(day.preFlightPlans ?? []), ...flightPlans, ...(day.plans ?? [])];
 }
