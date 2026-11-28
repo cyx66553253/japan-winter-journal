@@ -1,6 +1,9 @@
 const flightByDate = new Map(flightGroups.map((group) => [group.date, group]));
 const pageScroller = document.querySelector(".page");
 const pages = [...document.querySelectorAll(".page > section")];
+const siteHeader = document.querySelector(".site-header");
+const exploreTopbar = document.querySelector(".explore-topbar");
+const exploreTitle = exploreTopbar.querySelector("h1");
 const bottomNav = document.querySelector(".bottom-nav");
 const navLinks = [...bottomNav.querySelectorAll(".nav-item")];
 const homePage = document.querySelector("#home");
@@ -250,7 +253,8 @@ function syncPage() {
   }
   for (const page of pages) page.hidden = page.id !== pageId;
 
-  bottomNav.hidden = pageId === "explore";
+  siteHeader.hidden = bottomNav.hidden = pageId === "explore";
+  exploreTopbar.hidden = pageId !== "explore";
   for (const link of navLinks) {
     if (link.hash === "#" + pageId) {
       link.setAttribute("aria-current", "page");
@@ -385,7 +389,7 @@ function renderExploreBanners() {
   }
 }
 
-function createExploreSpot(spot, origin, farther = false) {
+function createExploreSpot(spot, guide, farther = false) {
   const card = exploreSpotTemplate.content.firstElementChild.cloneNode(true);
   const heading = card.querySelector(".explore-spot-heading");
   heading.querySelector("h3").textContent = spot.name;
@@ -393,9 +397,22 @@ function createExploreSpot(spot, origin, farther = false) {
   localName.textContent = spot.localName;
   localName.hidden = spot.localName === spot.name;
   const destination = `${spot.mapName ?? spot.localName} ${spot.address}`;
-  heading.append(createMapLink(spot.name, destination, { origin, travelmode: spot.mode ?? "walking" }));
+  heading.append(createMapLink(spot.name, destination, { origin: guide.origin, travelmode: spot.mode ?? "walking" }));
   card.querySelector(".explore-spot-access").textContent = spot.access;
-  card.querySelector(".explore-spot-hours").textContent = spot.hours;
+  const schedule = card.querySelector(".explore-spot-hours");
+  for (const [index, date] of guide.visitDates.entries()) {
+    const day = document.createElement("div");
+    const label = document.createElement("dt");
+    const time = document.createElement("time");
+    const hours = document.createElement("dd");
+    time.dateTime = date;
+    time.textContent = formatDate(date).replace("日周", "日 周");
+    label.append(time);
+    day.classList.toggle("explore-spot-day-closed", spot.hours[index] === null);
+    hours.textContent = spot.hours[index] ?? "休息";
+    day.append(label, hours);
+    schedule.append(day);
+  }
   const tags = card.querySelector(".explore-spot-tags");
   const spotTags = farther ? [["farther", "稍远"], ...spot.tags] : spot.tags;
   for (const [tone, label] of spotTags) {
@@ -426,7 +443,8 @@ function renderExploreGuide(guide) {
   explorePage.dataset.guide = guide.id;
   explorePage.querySelector("#exploreHeroImage").src = guide.image;
   explorePage.querySelector("#exploreDates").textContent = guide.dates;
-  explorePage.querySelector("#exploreTitle").textContent = guide.name;
+  exploreTitle.textContent = guide.name;
+  explorePage.querySelector("#exploreRegion").textContent = guide.region;
   explorePage.querySelector("#exploreSummary").textContent = guide.summary;
   explorePage.querySelector("#exploreRouteList").replaceChildren(...guide.routes.map(([title, description]) => {
     const item = document.createElement("li");
@@ -445,7 +463,7 @@ function renderExploreGuide(guide) {
     heading.textContent = title;
     const cards = document.createElement("div");
     cards.className = "explore-spot-list";
-    cards.append(...spots.map((spot) => createExploreSpot(spot, guide.origin)));
+    cards.append(...spots.map((spot) => createExploreSpot(spot, guide)));
     const alternatives = document.createElement("div");
     alternatives.className = "explore-farther";
     alternatives.setAttribute("role", "group");
@@ -455,7 +473,7 @@ function renderExploreGuide(guide) {
     fartherLabel.textContent = "稍远一点的选择";
     const fartherCards = document.createElement("div");
     fartherCards.className = "explore-spot-list";
-    fartherCards.append(...farther.map((spot) => createExploreSpot(spot, guide.origin, true)));
+    fartherCards.append(...farther.map((spot) => createExploreSpot(spot, guide, true)));
     alternatives.append(fartherLabel, fartherCards);
     group.append(heading, cards, alternatives);
     return group;

@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest?v=56">
     <link rel="icon" href="./assets/lucky-globe-192.png?v=56" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=56" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=66">
+    <link rel="stylesheet" href="./styles.css?v=69">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -24,6 +24,13 @@
           </span>
         </a>
         <button class="quiet-button" id="installBtn" type="button" hidden>安装</button>
+      </div>
+    </header>
+
+    <header class="explore-topbar" hidden>
+      <div class="explore-topbar-inner">
+        <a class="explore-back" href="#home" aria-label="返回首页">首页</a>
+        <h1 id="exploreTitle"></h1>
       </div>
     </header>
 
@@ -45,11 +52,10 @@
       </section>
 
       <section id="explore" aria-labelledby="exploreTitle" tabindex="-1" hidden>
-        <a class="explore-back" href="#home">返回首页</a>
         <header class="home-hero explore-hero">
           <img class="home-hero-image" id="exploreHeroImage" alt="" width="1200" height="800">
           <p class="home-hero-date" id="exploreDates"></p>
-          <h1 id="exploreTitle"></h1>
+          <p class="explore-hero-region" id="exploreRegion"></p>
           <p class="home-hero-route" id="exploreSummary"></p>
         </header>
         <section class="explore-route" aria-labelledby="exploreRouteTitle">
@@ -156,7 +162,6 @@
           <strong></strong>
           <span class="explore-banner-summary"></span>
         </span>
-        <span class="explore-banner-arrow" aria-hidden="true"></span>
       </a>
     </template>
 
@@ -168,10 +173,8 @@
             <p class="explore-spot-local" lang="ja"></p>
           </div>
         </header>
-        <div class="explore-spot-meta">
-          <span class="explore-spot-access"></span>
-          <span class="explore-spot-hours"></span>
-        </div>
+        <span class="explore-spot-access"></span>
+        <dl class="explore-spot-hours" aria-label="停留期间营业时间（日本时间）"></dl>
         <ul class="explore-spot-tags" aria-label="地点标签"></ul>
         <p class="explore-spot-description"></p>
         <p class="explore-spot-tip"></p>
@@ -319,7 +322,7 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=65" defer></script>
-    <script src="./app.js?v=66" defer></script>
+    <script src="./trip-data.js?v=69" defer></script>
+    <script src="./app.js?v=69" defer></script>
   </body>
 </html>
