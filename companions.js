@@ -1,86 +1,89 @@
 const syncCompanions = (() => {
   const page = document.querySelector("#companions");
-  const joinForm = page.querySelector("#companionsJoin");
-  const joinButton = joinForm.querySelector("button");
-  const controls = page.querySelector("#companionsControls");
-  const nickname = page.querySelector("#companionsNickname");
+  const profileView = page.querySelector("#companionsProfile");
+  const form = page.querySelector("#companionsJoin");
   const shareButton = page.querySelector("#companionsShare");
-  const shareState = page.querySelector("#companionsShareState");
-  const leaveButton = page.querySelector("#companionsLeave");
-  const feedback = page.querySelector("#companionsFeedback");
+  const stopButton = page.querySelector("#companionsStop");
+  const profileFeedback = page.querySelector("#companionsFeedback");
+  const mapFeedback = page.querySelector("#companionsMapFeedback");
+  const mapView = page.querySelector("#companionsMapView");
   const mapElement = page.querySelector("#companionsMap");
   const mapState = page.querySelector("#companionsMapState");
+  const centerButton = page.querySelector("#companionsCenter");
   const fitButton = page.querySelector("#companionsFit");
+  const roster = page.querySelector(".companions-roster");
+  const count = page.querySelector("#companionsCount");
   const empty = page.querySelector("#companionsEmpty");
   const memberList = page.querySelector("#companionsMembers");
   const memberKey = "winter-journal:companion-member:public";
-  const sharingKey = "winter-journal:companion-share:public";
-  const colors = ["#3d6884", "#8a586f", "#4c7068", "#865c37", "#5e638c"];
+  const profileKey = "winter-journal:companion-profile";
+  const avatars = ["blue", "peach", "mint"];
   const pollInterval = 15_000;
   const updateInterval = 20_000;
   const staleAfter = 120_000;
   const removeAfter = 300_000;
   const messages = {
     invalid_nickname: "昵称请输入 1–24 个字符。",
-    not_joined: "昵称已失效，请重新设置。",
-    public_confirmation_required: "请刷新同行地图，再开启公开共享。",
+    invalid_avatar: "请选择一个头像。",
+    not_joined: "共享身份已失效，请重新开启共享。",
+    public_confirmation_required: "请刷新同行地图，再开启共享。",
     unconfigured: "同行地图的共享服务尚未配置。",
     unavailable: "暂时连不上位置共享服务，请稍后重试。"
   };
-  let member = load("localStorage", memberKey);
-  let sharing = load("sessionStorage", sharingKey);
-  if (sharing?.memberId !== member?.id) sharing = null;
+  let member = load(memberKey);
+  let sharing = null;
   let active = false;
   let pageUnloaded = false;
   let busy = false;
+  let tabVersion = 0;
   let listTimer, positionTimer;
   let listRun = 0;
   let positionRun = 0;
   let positions = [];
+  let ownPosition;
   let leaflet, map, tiles, mapLoader;
   let centered = false;
   const markers = new Map();
 
-  function load(storage, key) {
-    try { return JSON.parse(window[storage].getItem(key)); }
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key)); }
     catch { return null; }
   }
 
-  function save(storage, key, value) {
+  function save(key, value) {
     try {
-      if (value) window[storage].setItem(key, JSON.stringify(value));
-      else window[storage].removeItem(key);
+      if (value) localStorage.setItem(key, JSON.stringify(value));
+      else localStorage.removeItem(key);
     } catch {}
   }
 
-  function setSharing(value) {
-    sharing = value;
-    save("sessionStorage", sharingKey, value);
-    updateControls();
-  }
-
-  function setMember(value, persist = true) {
-    member = value;
-    if (persist) save("localStorage", memberKey, value);
-    setSharing(null);
-    renderPositions();
-    schedulePosition();
-    refreshList();
+  function fillProfile(profile) {
+    form.elements.nickname.value = profile?.nickname ?? "";
+    form.elements.avatar.value = profile?.avatar ?? "";
   }
 
   function showMessage(message) {
+    const feedback = mapView.hidden ? profileFeedback : mapFeedback;
     feedback.textContent = message;
     feedback.hidden = !message;
   }
 
-  function updateControls() {
-    joinForm.hidden = Boolean(member);
-    controls.hidden = !member;
-    nickname.textContent = member?.nickname ?? "";
-    joinButton.disabled = shareButton.disabled = leaveButton.disabled = busy;
-    shareButton.dataset.sharing = String(Boolean(sharing));
-    shareButton.textContent = sharing?.paused ? "重试停止" : sharing ? "停止共享" : "公开共享我的位置";
-    shareState.textContent = sharing?.paused ? "位置上报已暂停" : sharing ? "位置共享中" : "位置共享已关闭";
+  function setMapView(open) {
+    if (open === !mapView.hidden) return;
+    showMessage("");
+    mapView.hidden = !open;
+    profileView.hidden = open;
+    if (open) {
+      positions = [];
+      ownPosition = null;
+      centered = false;
+      renderPositions("正在读取成员位置…");
+      roster.querySelector("summary").focus({ preventScroll: true });
+    } else {
+      roster.open = false;
+      if (!page.hidden) profileView.querySelector("h1").focus({ preventScroll: true });
+    }
+    sync();
   }
 
   async function request(action, details = {}, currentMember = member) {
@@ -100,13 +103,19 @@ const syncCompanions = (() => {
   }
 
   function report(error) {
-    if (error.message === "not_joined") setMember(null);
+    if (error.message === "not_joined") {
+      member = null;
+      sharing = null;
+      save(memberKey, null);
+      setMapView(false);
+    }
     showMessage(messages[error.message] ?? messages.unavailable);
   }
 
   function loadMap() {
     if (map) {
       map.invalidateSize({ pan: false });
+      renderPositions();
       return;
     }
     if (mapLoader) return;
@@ -118,7 +127,6 @@ const syncCompanions = (() => {
     script.addEventListener("load", () => {
       leaflet = window.L;
       map = leaflet.map(mapElement, { scrollWheelZoom: false, attributionControl: false, zoomControl: false });
-      leaflet.control.zoom({ zoomInTitle: "放大", zoomOutTitle: "缩小" }).addTo(map);
       leaflet.control.attribution({ prefix: false }).addTo(map);
       map.setView([35.39, 139.43], 9);
       tiles = leaflet.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -141,13 +149,13 @@ const syncCompanions = (() => {
   }
 
   function avatar(position) {
-    const badge = document.createElement("span");
-    badge.className = "companions-avatar";
-    badge.setAttribute("aria-hidden", "true");
-    badge.textContent = Array.from(position.nickname)[0];
-    badge.style.setProperty("--avatar-color", colors[parseInt(position.id.slice(0, 2), 16) % colors.length]);
-    badge.dataset.stale = String(Date.now() - position.updatedAt >= staleAfter);
-    return badge;
+    const image = document.createElement("img");
+    image.className = "companions-avatar";
+    image.alt = "";
+    const color = avatars.includes(position.avatar) ? position.avatar : "blue";
+    image.src = "./assets/lucky-map-" + color + ".jpg";
+    image.dataset.stale = String(Date.now() - position.updatedAt >= staleAfter);
+    return image;
   }
 
   function recency(position) {
@@ -155,15 +163,22 @@ const syncCompanions = (() => {
     return minutes === 0 ? "刚刚" : minutes + " 分钟前";
   }
 
+  function centerOn(position) {
+    if (!map || !position) return;
+    centered = true;
+    map.setView([position.latitude, position.longitude], Math.max(15, map.getZoom()), { animate: false });
+  }
+
   function fitPositions() {
-    if (map && positions.length > 0) {
-      map.fitBounds(positions.map(({ latitude, longitude }) => [latitude, longitude]), {
-        padding: [36, 36],
-        maxZoom: 15,
-        animate: false
-      });
-      centered = true;
-    }
+    if (!map || !positions.length) return;
+    roster.open = false;
+    centered = true;
+    map.fitBounds(positions.map(({ latitude, longitude }) => [latitude, longitude]), {
+      paddingTopLeft: [48, 90],
+      paddingBottomRight: [72, 97],
+      maxZoom: 15,
+      animate: false
+    });
   }
 
   function renderMarkers() {
@@ -194,14 +209,18 @@ const syncCompanions = (() => {
       marker.remove();
       markers.delete(id);
     }
-    if (active && !centered) fitPositions();
+    if (active && !centered) centerOn(ownPosition);
   }
 
   function renderPositions(error = "") {
     positions = positions.filter((position) => Date.now() - position.updatedAt < removeAfter);
-    fitButton.hidden = !map || !positions.length;
+    ownPosition = positions.find((position) => position.id === member?.id);
+    centerButton.disabled = !map || !ownPosition;
+    fitButton.disabled = !map || !positions.length;
+    count.textContent = positions.length + " 人";
     empty.hidden = !error && positions.length > 0;
     empty.textContent = error || "还没有人共享位置。";
+    const focusedId = memberList.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     memberList.replaceChildren(...positions.map((position) => {
       const row = document.createElement("li");
       const button = document.createElement("button");
@@ -209,20 +228,23 @@ const syncCompanions = (() => {
       const time = document.createElement("small");
       button.type = "button";
       button.className = "companions-member";
+      button.dataset.id = position.id;
       button.disabled = !map;
       name.textContent = position.nickname + (position.id === member?.id ? "（我）" : "");
       time.textContent = recency(position);
       button.append(avatar(position), name, time);
       button.addEventListener("click", () => {
-        const marker = markers.get(position.id);
-        if (!marker) return;
-        map.setView(marker.getLatLng(), Math.max(15, map.getZoom()), { animate: false });
-        marker.openTooltip();
-        mapElement.scrollIntoView({ block: "nearest" });
+        roster.open = false;
+        roster.querySelector("summary").focus({ preventScroll: true });
+        centerOn(position);
       });
       row.append(button);
       return row;
     }));
+    if (focusedId) {
+      const row = [...memberList.children].find((item) => item.firstChild.dataset.id === focusedId);
+      (row?.firstChild ?? roster.querySelector("summary")).focus({ preventScroll: true });
+    }
     renderMarkers();
   }
 
@@ -230,10 +252,14 @@ const syncCompanions = (() => {
     clearTimeout(listTimer);
     const run = ++listRun;
     if (!active) return;
+    const previousOwnPosition = ownPosition;
     try {
       const result = await request();
       if (run !== listRun) return;
       positions = result.positions;
+      if (ownPosition && ownPosition !== previousOwnPosition) {
+        positions = [ownPosition, ...positions.filter((position) => position.id !== member.id)];
+      }
       renderPositions();
     } catch (error) {
       if (run !== listRun) return;
@@ -246,17 +272,18 @@ const syncCompanions = (() => {
   function schedulePosition(delay = 0) {
     clearTimeout(positionTimer);
     const run = ++positionRun;
-    if (sharing && sharing.until <= Date.now()) setSharing(null);
-    if (active && member && sharing && !sharing.paused) {
-      positionTimer = setTimeout(() => publishPosition(run), delay);
-    }
+    if (!active || !sharing) return;
+    const remaining = sharing.until - Date.now();
+    positionTimer = setTimeout(() => publishPosition(run), Math.max(0, Math.min(delay, remaining)));
   }
 
   async function publishPosition(run) {
     if (!active || document.hidden || run !== positionRun) return;
     const current = sharing;
     if (current.until <= Date.now()) {
-      setSharing(null);
+      sharing = null;
+      setMapView(false);
+      showMessage("这次共享已结束，可以重新开启。");
       return;
     }
     try {
@@ -275,10 +302,11 @@ const syncCompanions = (() => {
       if (error.code === 1) {
         await perform(async () => {
           await stopSharing();
-          if (!sharing) showMessage("未获得定位权限，可以在浏览器设置里允许后重试。");
+          showMessage("未获得定位权限，可以在浏览器设置里允许后重试。");
         });
       } else if (error.message === "sharing_ended") {
-        setSharing(null);
+        sharing = null;
+        setMapView(false);
         showMessage("这次共享已结束，可以重新开启。");
       } else if (error.code === 2 || error.code === 3) {
         showMessage("暂时无法定位，地图保持打开时会重试。");
@@ -291,73 +319,86 @@ const syncCompanions = (() => {
   }
 
   async function stopSharing() {
-    const currentMember = member;
-    setSharing({ ...sharing, paused: true });
-    schedulePosition();
+    const current = sharing;
+    sharing = null;
+    setMapView(false);
+    if (!current) return;
     try {
-      await request("stop", { share: sharing.share });
-      if (member !== currentMember) return;
-      setSharing(null);
-      positions = positions.filter((position) => position.id !== member.id);
-      renderPositions();
-      refreshList();
+      await request("stop", { share: current.share });
     } catch (error) {
-      report(error);
+      if (error.message === "not_joined") {
+        member = null;
+        save(memberKey, null);
+      }
+      showMessage("位置更新已停止。网络未确认撤回，最后一次位置最多保留 5 分钟。");
     }
   }
 
   async function perform(action) {
     if (busy) return;
     busy = true;
+    shareButton.disabled = stopButton.disabled = true;
     showMessage("");
-    updateControls();
     try { await action(); }
     catch (error) { report(error); }
     finally {
       busy = false;
-      updateControls();
+      shareButton.disabled = stopButton.disabled = false;
     }
   }
 
-  joinForm.addEventListener("submit", (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const data = new FormData(joinForm);
+    const version = tabVersion;
+    const values = new FormData(form);
+    const profile = { nickname: values.get("nickname").trim(), avatar: values.get("avatar") };
+    if (!profile.nickname) {
+      showMessage(messages.invalid_nickname);
+      return;
+    }
+    save(profileKey, profile);
     void perform(async () => {
-      setMember(await request("join", { nickname: data.get("nickname") }, null));
-      joinForm.reset();
+      if (!navigator.geolocation) {
+        showMessage("当前浏览器无法定位，请通过 HTTPS 打开同行地图。");
+        return;
+      }
+
+      const previous = member;
+      if (!previous || previous.until <= Date.now() ||
+          previous.nickname !== profile.nickname || previous.avatar !== profile.avatar) {
+        const next = await request("join", profile, null);
+        if (previous?.until > Date.now()) {
+          await request("leave", {}, previous);
+        }
+        member = next;
+        save(memberKey, next);
+      }
+
+      if (page.hidden || version !== tabVersion) return;
+      const session = await request("start", { visibility: "public" });
+      sharing = session;
+      if (page.hidden || version !== tabVersion) {
+        await stopSharing();
+        return;
+      }
+      setMapView(true);
     });
   });
 
-  shareButton.addEventListener("click", () => void perform(async () => {
-    if (sharing) {
-      await stopSharing();
-      return;
-    }
-    if (!navigator.geolocation) {
-      showMessage("当前浏览器无法定位，请通过 HTTPS 打开同行地图。");
-      return;
-    }
-    const currentMember = member;
-    const session = await request("start", { visibility: "public" });
-    if (member !== currentMember) return;
-    setSharing({ ...session, memberId: member.id });
-    schedulePosition();
-  }));
-
-  leaveButton.addEventListener("click", () => void perform(async () => {
-    const departingMember = member;
-    if (sharing) setSharing({ ...sharing, paused: true });
-    schedulePosition();
-    await request("leave");
-    if (member !== departingMember) return;
-    positions = positions.filter((position) => position.id !== departingMember.id);
-    setMember(null);
-  }));
-
+  stopButton.addEventListener("click", () => void perform(stopSharing));
+  centerButton.addEventListener("click", () => {
+    roster.open = false;
+    centerOn(ownPosition);
+  });
   fitButton.addEventListener("click", fitPositions);
 
   function sync() {
-    const visible = !page.hidden && !document.hidden && !pageUnloaded;
+    if (page.hidden) {
+      tabVersion++;
+      if (!mapView.hidden) void perform(stopSharing);
+    }
+
+    const visible = !page.hidden && !mapView.hidden && !document.hidden && !pageUnloaded;
     if (active === visible) return;
     active = visible;
     if (active) {
@@ -372,9 +413,8 @@ const syncCompanions = (() => {
 
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("storage", (event) => {
-    if (event.key !== memberKey) return;
-    const saved = load("localStorage", memberKey);
-    if (saved?.id !== member?.id) setMember(saved, false);
+    if (event.key === profileKey && mapView.hidden && !busy) fillProfile(load(profileKey));
+    if (event.key === memberKey && mapView.hidden && !busy) member = load(memberKey);
   });
   window.addEventListener("pagehide", () => { pageUnloaded = true; sync(); });
   window.addEventListener("pageshow", () => { pageUnloaded = false; sync(); });
@@ -384,6 +424,6 @@ const syncCompanions = (() => {
     refreshList();
     schedulePosition();
   });
-  updateControls();
+  fillProfile(load(profileKey) ?? member);
   return sync;
 })();

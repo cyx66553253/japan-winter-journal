@@ -3,6 +3,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 const shareLifetime = 60 * 60 * 1_000;
 const positionLifetime = 5 * 60 * 1_000;
 const membershipLifetime = 30 * 24 * 60 * 60 * 1_000;
+const avatars = ["blue", "peach", "mint"];
 // The public map uses new sessions and a separate set of keys.
 const room = "winter-journal:companions:{public-v1}";
 const headers = {
@@ -139,7 +140,11 @@ export default {
       if (!nickname || nickname.length > 24 || /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(nickname)) {
         return reply({ error: "invalid_nickname" }, 400);
       }
-      const member = { id: randomBytes(16).toString("hex"), nickname, until: Date.now() + membershipLifetime };
+      const avatar = body.avatar;
+      if (avatar !== undefined && !avatars.includes(avatar)) return reply({ error: "invalid_avatar" }, 400);
+      const member = {
+        id: randomBytes(16).toString("hex"), nickname, avatar, until: Date.now() + membershipLifetime
+      };
       const payload = Buffer.from(JSON.stringify(member)).toString("base64url");
       return reply({ ...member, token: payload + "." + sign(secret, payload).toString("base64url") }, 201);
     }
@@ -183,6 +188,7 @@ export default {
       const position = {
         id: member.id,
         nickname: member.nickname,
+        avatar: member.avatar ?? "blue",
         latitude: Math.round(latitude * 100_000) / 100_000,
         longitude: Math.round(longitude * 100_000) / 100_000,
         accuracy: Math.round(accuracy),

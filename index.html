@@ -11,7 +11,7 @@
     <link rel="icon" href="./assets/lucky-globe-192.png?v=56" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=56" sizes="180x180">
     <link rel="stylesheet" href="./assets/leaflet-1.9.4.css">
-    <link rel="stylesheet" href="./styles.css?v=71">
+    <link rel="stylesheet" href="./styles.css?v=75">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -113,46 +113,67 @@
           </section>
         </div>
       </section>
-      <section id="companions" aria-labelledby="companionsTitle" hidden>
-        <header class="companions-header">
-          <h1 id="companionsTitle">同行地图</h1>
-          <p>向喵家成员共享自己的位置</p>
-        </header>
+      <section id="companions" aria-label="同行地图" hidden>
+        <div id="companionsProfile" class="companions-profile">
+          <header class="companions-header">
+            <h1 tabindex="-1">同行地图</h1>
+            <p>向喵家成员共享自己的位置</p>
+          </header>
 
-        <form id="companionsJoin" class="companions-panel companions-join">
-          <label>昵称 <input name="nickname" maxlength="24" placeholder="地图上显示的名字" autocomplete="nickname" required></label>
-          <button class="companions-primary" type="submit">保存昵称</button>
-        </form>
-
-        <div id="companionsControls" class="companions-panel companions-controls" hidden>
-          <div class="companions-identity">
-            <strong id="companionsNickname"></strong>
-            <button id="companionsLeave" class="companions-text-button" type="button">退出</button>
-          </div>
-          <div class="companions-sharing">
-            <div>
-              <strong id="companionsShareState">位置共享已关闭</strong>
-              <p>打开此 PWA 的人都能看到你共享的位置。</p>
-              <p>每次最多共享 1 小时。离开此页即暂停，最后位置最多保留 5 分钟。</p>
-            </div>
-            <button id="companionsShare" class="companions-primary" type="button">公开共享我的位置</button>
-          </div>
+          <form id="companionsJoin" class="companions-panel">
+            <fieldset class="companions-avatar-field">
+              <legend>选择头像</legend>
+              <div class="companions-avatar-picker">
+                <label>
+                  <input type="radio" name="avatar" value="blue" required>
+                  <img src="./assets/lucky-map-blue.jpg" width="96" height="96" alt="">
+                  <span>晴空蓝</span>
+                </label>
+                <label>
+                  <input type="radio" name="avatar" value="peach" required>
+                  <img src="./assets/lucky-map-peach.jpg" width="96" height="96" alt="">
+                  <span>蜜桃粉</span>
+                </label>
+                <label>
+                  <input type="radio" name="avatar" value="mint" required>
+                  <img src="./assets/lucky-map-mint.jpg" width="96" height="96" alt="">
+                  <span>薄荷绿</span>
+                </label>
+              </div>
+            </fieldset>
+            <label class="companions-nickname">昵称
+              <input name="nickname" maxlength="24" placeholder="地图上显示的名字" autocomplete="nickname" required>
+            </label>
+            <button id="companionsShare" class="companions-primary" type="submit">共享我的位置</button>
+            <p id="companionsFeedback" class="companions-feedback" role="status" hidden></p>
+          </form>
         </div>
-        <p id="companionsFeedback" class="companions-feedback" role="status" hidden></p>
 
-        <div class="companions-map-frame">
+        <div id="companionsMapView" class="companions-map-view" hidden>
           <div id="companionsMap" aria-label="同行成员位置地图" role="region"></div>
-          <p id="companionsMapState" class="companions-map-state">正在载入地图…</p>
-        </div>
-
-        <section class="companions-roster" aria-labelledby="companionsRosterTitle">
-          <div class="companions-roster-heading">
-            <h2 id="companionsRosterTitle">共享中的同行人</h2>
-            <button id="companionsFit" class="companions-text-button" type="button" hidden>查看全部</button>
+          <p id="companionsMapState" class="companions-map-state" role="status" hidden></p>
+          <details class="companions-roster">
+            <summary>
+              <span class="companions-live-dot" aria-hidden="true"></span>
+              <span>正在共享</span>
+              <span id="companionsCount" class="companions-count"></span>
+            </summary>
+            <p id="companionsEmpty">正在读取成员位置…</p>
+            <ul id="companionsMembers" class="companions-members" aria-label="正在共享的成员"></ul>
+          </details>
+          <div class="companions-map-actions">
+            <button id="companionsCenter" type="button" aria-label="以我的位置居中" title="以我的位置居中" disabled>
+              <span class="companions-center-icon" aria-hidden="true"></span>
+            </button>
+            <button id="companionsFit" type="button" aria-label="显示所有成员" title="显示所有成员" disabled>
+              <span class="companions-fit-icon" aria-hidden="true"></span>
+            </button>
           </div>
-          <p id="companionsEmpty">还没有人共享位置。</p>
-          <ul id="companionsMembers" class="companions-members"></ul>
-        </section>
+          <div class="companions-map-footer">
+            <p id="companionsMapFeedback" class="companions-feedback" role="status" hidden></p>
+            <button id="companionsStop" class="companions-stop" type="button">停止共享</button>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -172,7 +193,7 @@
         </a>
         <a class="nav-item" href="#companions">
           <span class="nav-icon companion-pin-icon" aria-hidden="true"></span>
-          <span>同行地图</span>
+          <span>同行</span>
         </a>
       </div>
     </nav>
@@ -369,7 +390,7 @@
     </template>
 
     <script src="./trip-data.js?v=69" defer></script>
-    <script src="./companions.js?v=73" defer></script>
+    <script src="./companions.js?v=74" defer></script>
     <script src="./app.js?v=71" defer></script>
   </body>
 </html>
