@@ -7,10 +7,12 @@ const dayTemplate = document.querySelector("#dayTemplate");
 const tripProgressRoute = document.querySelector("#tripProgressRoute");
 const tripProgressStops = document.querySelector("#tripProgressStops");
 const tripProgressDate = document.querySelector("#tripProgressDate");
-const tripProgressDay = document.querySelector("#tripProgressDay");
+const tripProgressDayLabel = document.querySelector("#tripProgressDayLabel");
+const tripProgressDayNumber = document.querySelector("#tripProgressDayNumber");
 const tripDayDuration = 24 * millisecondsPerHour;
 const tripDayStarts = tripDays.map(({ date }) => Date.parse(date + "T00:00:00" + flightAirports.NRT.utcOffset));
 const itineraryIcons = document.querySelector("#itineraryIcons").content;
+const trainScheduleDialog = document.querySelector("#trainSchedule");
 const installButton = document.querySelector("#installBtn");
 const flightPage = document.querySelector("#flights");
 const flightList = document.querySelector("#flightList");
@@ -117,10 +119,15 @@ function updateTripProgress(timestamp) {
   tripProgressRoute.classList.toggle("trip-progress-route--running", currentDay >= 0);
 
   const date = tripDateFormatter.format(timestamp).replace(/(周.)$/u, " ($1)");
-  const day = pastDays === tripDays.length ? "ENDED" : `DAY ${Math.max(currentDay + 1, pastDays)}`;
+  const finished = pastDays === tripDays.length;
+  const dayNumber = Math.max(currentDay + 1, pastDays);
+  const dayLabel = finished ? "ENDED" : "DAY";
+  const progressText = finished ? dayLabel : `${dayLabel} ${dayNumber}`;
   tripProgressDate.textContent = date;
-  tripProgressDay.textContent = day;
-  tripProgressRoute.setAttribute("aria-valuetext", `${date} ${day}`);
+  tripProgressDayLabel.textContent = dayLabel;
+  tripProgressDayNumber.textContent = finished ? "" : dayNumber;
+  tripProgressDayNumber.hidden = finished;
+  tripProgressRoute.setAttribute("aria-valuetext", `${date} ${progressText}`);
 
   tripDayStarts.forEach((start, index) => {
     const past = timestamp >= start + tripDayDuration;
@@ -264,13 +271,12 @@ function formatDate(date) {
   return dateFormatter.format(new Date(date + "T00:00:00"));
 }
 
-function createMapLink(name, address, mapName = name) {
+function createMapLink(name, query) {
   const url = new URL("https://www.google.com/maps/search/");
-  url.searchParams.set("api", "1");
-  url.searchParams.set("query", `${mapName} ${address}`);
+  url.search = new URLSearchParams({ api: "1", query });
 
   const link = document.createElement("a");
-  link.className = "map-link";
+  link.className = "plan-action map-link";
   link.href = url.href;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
@@ -279,20 +285,54 @@ function createMapLink(name, address, mapName = name) {
   const icon = document.createElement("img");
   icon.src = "./assets/google-maps-pin.png";
   icon.alt = "";
-  icon.width = 22;
-  icon.height = 22;
+  icon.width = 20;
+  icon.height = 20;
   link.append(icon);
+  link.addEventListener("click", () => {
+    icon.animate?.([{ opacity: .55 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+  });
   return link;
+}
+
+function openTrainSchedule(schedule, plannedDeparture) {
+  const list = trainScheduleDialog.querySelector(".train-schedule-list");
+  const body = list.querySelector("tbody");
+  trainScheduleDialog.querySelector("h2").textContent = `${schedule.origin} → ${schedule.destination}`;
+  const date = formatDate(schedule.date).replace("日周", "日 周");
+  trainScheduleDialog.querySelector("#trainScheduleDate").textContent = `${schedule.date.slice(0, 4)}年${date} · 日本时间`;
+  trainScheduleDialog.querySelector(".train-schedule-platform").textContent = `${schedule.origin}站台`;
+  trainScheduleDialog.querySelector(".train-schedule-source").href = schedule.source;
+
+  const [firstDeparture, lastDeparture] = schedule.departureWindow;
+  const trains = schedule.trains.filter(([, departure]) => departure >= firstDeparture && departure <= lastDeparture);
+  body.replaceChildren(...trains.map(([name, departure, arrival, platform]) => {
+    const row = document.createElement("tr");
+    row.insertCell().textContent = name;
+    row.cells[0].lang = "ja";
+    row.insertCell().textContent = departure;
+    row.insertCell().textContent = platform ? `${platform} 号` : "—";
+    row.insertCell().textContent = arrival;
+    row.classList.toggle("is-planned", departure === plannedDeparture);
+    return row;
+  }));
+
+  trainScheduleDialog.showModal();
+  list.scrollTop = 0;
+  const plannedRow = body.querySelector(".is-planned");
+  if (plannedRow) {
+    const rowPosition = plannedRow.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    list.scrollTop = rowPosition - (list.clientHeight - plannedRow.offsetHeight) / 2;
+  }
 }
 
 function createPlanRow(plan) {
   const row = document.createElement("li");
   row.className = "plan-row";
 
-  const time = document.createElement("time");
+  const time = document.createElement(plan.time ? "time" : "span");
   time.className = "plan-time";
-  time.dateTime = plan.dateTime ?? plan.time;
-  time.textContent = plan.time;
+  if (plan.time) time.dateTime = plan.dateTime ?? plan.time;
+  time.textContent = plan.time ?? "待定";
   row.append(time);
 
   const icon = itineraryIcons.querySelector(`[data-category="${plan.category}"]`);
@@ -301,19 +341,33 @@ function createPlanRow(plan) {
   const title = document.createElement("strong");
   title.className = "plan-title";
   title.textContent = plan.place;
+  if (plan.lang) title.lang = plan.lang;
   row.append(title);
 
-  if (plan.address) {
+  const detail = plan.note ?? plan.address;
+  if (detail) {
     const address = document.createElement("span");
     address.className = "plan-address";
-    address.lang = "ja";
-    address.textContent = plan.address;
+    if (plan.address || plan.noteLang) address.lang = plan.noteLang ?? "ja";
+    address.textContent = detail;
     row.append(address);
+  }
 
-    if (plan.category === "dining" || plan.category === "salon") {
-      row.classList.add("plan-row--with-map");
-      row.append(createMapLink(plan.place, plan.address, plan.mapName));
-    }
+  if (plan.address && (plan.mapQuery || plan.category === "dining" || plan.category === "salon")) {
+    const query = plan.mapQuery ?? `${plan.mapName ?? plan.place} ${plan.address}`;
+    row.classList.add("plan-row--with-action");
+    row.append(createMapLink(plan.place, query));
+  } else if (plan.schedule) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "plan-action train-schedule-button";
+    button.setAttribute("aria-label", `查看${plan.schedule.origin}到${plan.schedule.destination}的新干线班次`);
+    button.setAttribute("aria-haspopup", "dialog");
+    button.setAttribute("aria-controls", "trainSchedule");
+    button.append(itineraryIcons.querySelector('[data-category="shinkansen"]').cloneNode(true));
+    button.addEventListener("click", () => openTrainSchedule(plan.schedule, plan.time));
+    row.classList.add("plan-row--with-action");
+    row.append(button);
   }
 
   return row;
@@ -325,7 +379,7 @@ function renderStay(card, stay) {
   section.prepend(icon.cloneNode(true));
   section.querySelector("strong").textContent = stay.name;
   section.querySelector("p").textContent = stay.dates;
-  if (stay.address) section.append(createMapLink(stay.name, stay.address, stay.mapName));
+  if (stay.address) section.append(createMapLink(stay.name, `${stay.mapName ?? stay.name} ${stay.address}`));
   section.hidden = false;
 }
 
@@ -352,7 +406,7 @@ function appendDay(day, dayIndex) {
     place: flight.airline + " " + flight.number,
     category: "flight"
   }));
-  const plans = [...flightPlans, ...(day.plans || [])];
+  const plans = [...(day.preFlightPlans || []), ...flightPlans, ...(day.plans || [])];
   card.querySelector(".empty-day").hidden = plans.length > 0;
   card.querySelector(".plan-list").append(...plans.map(createPlanRow));
 

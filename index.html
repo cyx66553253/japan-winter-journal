@@ -7,17 +7,17 @@
     <meta name="description" content="喵家旅行 · 2026日本DEC">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="喵家旅行">
-    <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" href="./assets/lucky-travel-192.png" type="image/png" sizes="192x192">
-    <link rel="apple-touch-icon" href="./assets/lucky-travel-180.png" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=42">
+    <link rel="manifest" href="./manifest.webmanifest?v=56">
+    <link rel="icon" href="./assets/lucky-globe-192.png?v=56" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="./assets/lucky-globe-180.png?v=56" sizes="180x180">
+    <link rel="stylesheet" href="./styles.css?v=54">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="#home">
-          <img class="brand-icon" src="./assets/lucky-travel-192.png" alt="" width="40" height="40">
+          <img class="brand-icon" src="./assets/lucky-globe-192.png?v=56" alt="" width="40" height="40">
           <span class="brand-copy">
             <strong>喵家旅行</strong>
             <small>2026日本DEC</small>
@@ -32,10 +32,14 @@
 
       <section id="itinerary" aria-label="行程" hidden>
         <div class="trip-progress">
+          <img class="trip-progress-art" src="./assets/snow-family.png?v=46" alt="" width="64" height="64">
           <div class="trip-progress-header">
             <h2 class="trip-progress-status">
-              <span id="tripProgressDate"></span>
-              <strong id="tripProgressDay"></strong>
+              <span class="trip-progress-date" id="tripProgressDate"></span>
+              <strong class="trip-progress-day">
+                <span class="trip-progress-day-label" id="tripProgressDayLabel"></span>
+                <span class="trip-progress-day-number" id="tripProgressDayNumber"></span>
+              </strong>
             </h2>
             <span class="trip-progress-demo" id="tripProgressDemo" hidden>本地模拟</span>
           </div>
@@ -92,6 +96,29 @@
       </div>
     </nav>
 
+    <dialog class="train-schedule" id="trainSchedule" aria-labelledby="trainScheduleTitle" aria-describedby="trainScheduleDate">
+      <header class="train-schedule-header">
+        <div>
+          <h2 id="trainScheduleTitle"></h2>
+          <p id="trainScheduleDate"></p>
+        </div>
+        <form method="dialog">
+          <button class="plan-action train-schedule-close" type="submit" aria-label="关闭时刻表" autofocus>×</button>
+        </form>
+      </header>
+      <div class="train-schedule-list" tabindex="0" role="region" aria-label="直达班次列表">
+        <table>
+          <thead>
+            <tr><th scope="col">新干线</th><th scope="col">出发</th><th class="train-schedule-platform" scope="col">站台</th><th scope="col">到达</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <footer class="train-schedule-footer">
+        信息来源：<a class="train-schedule-source" target="_blank" rel="noopener noreferrer">JR 东日本时刻表</a>
+      </footer>
+    </dialog>
+
     <template id="dayTemplate">
       <details class="day-card">
         <summary class="day-banner">
@@ -134,6 +161,20 @@
         <path d="M9 17V5l11-2v12M9 8l11-2"></path>
         <ellipse cx="6" cy="17" rx="3" ry="2"></ellipse>
         <ellipse cx="17" cy="15" rx="3" ry="2"></ellipse>
+      </svg>
+      <svg class="plan-icon" data-category="taxi" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 7V4h6v3M5 13l1.6-4.3A2.5 2.5 0 0 1 9 7h6a2.5 2.5 0 0 1 2.4 1.7L19 13M5 13h14a2 2 0 0 1 2 2v3H3v-3a2 2 0 0 1 2-2Zm1 5v2m12-2v2M7 15.5h1m8 0h1"></path>
+      </svg>
+      <svg class="plan-icon" data-category="reception" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="5.75" r="2.75"></circle>
+        <path d="M7 14.5a5 5 0 0 1 10 0M3 15h18M5 15v6h14v-6"></path>
+      </svg>
+      <svg class="plan-icon" data-category="train" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="3" width="14" height="15" rx="4"></rect>
+        <path d="M5 11h14M12 3v8M8 18l-2 3m10-3 2 3M8.5 14.5h.5m6 0h.5"></path>
+      </svg>
+      <svg class="plan-icon" data-category="shinkansen" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 16V7h9c2.4 0 3.6 1.4 4.9 3.2l1.3 1.8 2.8 1.5c1.1.6.6 2.5-.8 2.5H3Zm0 3h18M3 12h15m-7-5 2.5 5M6.5 9.5h2.5"></path>
       </svg>
       <svg class="plan-icon stay-icon" data-category="hotel" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 21h16M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M10 21v-5h4v5M10 7v5m4-5v5m-4-2.5h4"></path>
@@ -199,7 +240,7 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=41" defer></script>
-    <script src="./app.js?v=42" defer></script>
+    <script src="./trip-data.js?v=56" defer></script>
+    <script src="./app.js?v=55" defer></script>
   </body>
 </html>
