@@ -268,8 +268,8 @@ function appendDay(day, dayIndex) {
   cover.src = "./assets/" + day.cover + ".jpg";
   cover.loading = dayIndex < 2 ? "eager" : "lazy";
 
-  const dayDate = formatDate(day.date);
-  card.querySelector(".day-date-label").textContent = dayDate + " · 第 " + (dayIndex + 1) + " 天";
+  const dayDate = formatDate(day.date).replace(/(周.)$/u, " ($1)");
+  card.querySelector(".day-date-label").textContent = `${dayDate} DAY ${dayIndex + 1}`;
   card.querySelector(".day-title").textContent = day.city;
 
   const flights = flightByDate.get(day.date)?.flights || [];

@@ -112,16 +112,14 @@ button { font: inherit; cursor: pointer; }
   isolation: isolate;
   display: flex;
   align-items: flex-end;
-  padding: clamp(17px, 4.5vw, 24px);
+  min-height: clamp(118px, 30.5vw, 146px);
+  padding: clamp(12px, 3.2vw, 18px) clamp(17px, 4.5vw, 24px);
   overflow: hidden;
   border-radius: 12px;
+  background: linear-gradient(142deg, #a7b3bf, #5b7189);
   color: #fff;
   cursor: pointer;
   list-style: none;
-}
-.day-banner {
-  min-height: clamp(178px, 46vw, 222px);
-  background: linear-gradient(142deg, #a7b3bf, #5b7189);
 }
 .day-banner::-webkit-details-marker { display: none; }
 .day-banner:active { filter: brightness(.94); }
@@ -133,6 +131,7 @@ button { font: inherit; cursor: pointer; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 40%;
   color: transparent;
 }
 .day-banner::before {
@@ -142,8 +141,8 @@ button { font: inherit; cursor: pointer; }
   background: linear-gradient(0deg, rgba(14, 26, 43, .8), rgba(22, 36, 53, .23) 52%, transparent 83%);
   content: "";
 }
-.banner-copy { display: grid; gap: 7px; min-width: 0; }
-.day-title { font: 600 clamp(29px, 6.5vw, 35px)/1.12 var(--serif); letter-spacing: .08em; }
+.banner-copy { display: grid; gap: 5px; min-width: 0; }
+.day-title { font: 600 clamp(27px, 6.2vw, 32px)/1.12 var(--serif); letter-spacing: .08em; }
 .day-date-label { color: #f2f5fa; font-size: 13px; font-weight: 550; letter-spacing: .05em; }
 .banner-chevron {
   display: grid;
