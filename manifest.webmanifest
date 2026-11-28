@@ -1,20 +1,26 @@
 {
   "id": "./",
-  "name": "冬日手帐 · 日本旅行",
-  "short_name": "冬日手帐",
-  "description": "为日本冬日旅行收进行程、目的地和出发清单。",
+  "name": "喵家旅行 · 2026日本DEC",
+  "short_name": "喵家旅行",
+  "description": "2026日本DEC",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ed",
-  "theme_color": "#f5f3ed",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./assets/lucky-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/lucky-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
