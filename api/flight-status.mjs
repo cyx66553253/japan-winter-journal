@@ -50,12 +50,15 @@ async function fetchHongKongGate(flight) {
 
 async function fetchAviationstackGate(flight, apiKey) {
   if (!apiKey) return { status: "unconfigured", gate: null };
-  const url = new URL("https://api.aviationstack.com/v1/flights");
-  url.searchParams.set("access_key", apiKey);
+  const url = new URL("https://api.apilayer.net/aviationstack/v1/flights");
   url.searchParams.set("flight_iata", flight.number);
   let response;
   try {
-    response = await fetch(url, { signal: AbortSignal.timeout(4_000) });
+    response = await fetch(url, {
+      headers: { apikey: apiKey },
+      redirect: "error",
+      signal: AbortSignal.timeout(4_000)
+    });
   } catch (error) {
     return { status: "unavailable", gate: null, reason: error.name === "TimeoutError" ? "upstream_timeout" : "upstream_network" };
   }
