@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f3ed">
+    <meta name="description" content="为日本冬日旅行收进行程、目的地和出发清单。">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="冬日手帐">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="stylesheet" href="./styles.css">
+    <title>冬日手帐 · 日本旅行</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#top" aria-label="冬日手帐首页">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><path d="M10 25.5 18.5 14l4.2 5.4 2.6-3.1L31 25.5H10Z" fill="#f5f3ed"/><circle cx="27.8" cy="12.1" r="3.2" fill="#d9684e"/></svg>
+          </span>
+          <span class="brand-copy"><strong>冬日手帐</strong><small>JAPAN · 2026</small></span>
+        </a>
+        <button id="installBtn" class="install-button" type="button" hidden>安装</button>
+      </header>
+
+      <main id="top">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> WINTER JOURNAL <span>2026</span></span>
+            <h1 id="hero-title">把冬日的<br><em>期待</em>收进行程。</h1>
+            <p>想去的地方、每天的安排，还有出发前的小事，都放在这里慢慢准备。</p>
+            <button class="primary-button" id="addPlanTop" type="button">
+              <span class="plus-icon" aria-hidden="true">+</span> 添加一段计划
+            </button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="sun"></div>
+            <div class="mountain mountain-back"></div>
+            <div class="mountain mountain-front"></div>
+            <div class="snow snow-one"></div><div class="snow snow-two"></div><div class="snow snow-three"></div>
+            <div class="art-caption"><span>日本</span><i></i><span>冬之旅</span></div>
+          </div>
+          <div class="hero-index" aria-hidden="true">01 <span>/</span> 26</div>
+        </section>
+
+        <section class="overview" aria-label="旅程概览">
+          <div class="section-heading">
+            <div><span class="kicker">YOUR JOURNEY</span><h2>旅程概览</h2></div>
+            <span class="season-tag">日本 · 冬季</span>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card stat-primary">
+              <span class="stat-icon" aria-hidden="true">↗</span>
+              <span class="stat-label">计划中的行程</span>
+              <strong id="planCount">0</strong>
+              <span class="stat-unit">段安排</span>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon soft" aria-hidden="true">✓</span>
+              <span class="stat-label">出发准备</span>
+              <strong id="checkCount">0<span class="stat-total"> / 5</span></strong>
+              <div class="mini-progress"><span id="checkProgress"></span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="plans-section" id="itinerary">
+          <div class="section-heading">
+            <div><span class="kicker">THE PLAN</span><h2>行程安排</h2></div>
+            <button class="text-button" id="addPlanInline" type="button">＋ 新增</button>
+          </div>
+          <div class="plan-list" id="planList"></div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-illustration" aria-hidden="true"><span>✳</span><i></i><b></b></div>
+            <strong>第一站，等你来写</strong>
+            <p>先记下一个想去的地方，旅程就有了开始。</p>
+            <button class="secondary-button" id="addPlanEmpty" type="button">添加目的地 <span>↗</span></button>
+          </div>
+        </section>
+
+        <section class="checklist-section" id="checklist">
+          <div class="section-heading">
+            <div><span class="kicker">BEFORE YOU GO</span><h2>出发清单</h2></div>
+            <span class="list-count" id="listCountLabel">0 / 5 完成</span>
+          </div>
+          <div class="checklist" id="checklistItems">
+            <label class="check-row"><input type="checkbox" data-check="passport"><span class="custom-check"></span><span>确认护照有效期</span><small>证件</small></label>
+            <label class="check-row"><input type="checkbox" data-check="tickets"><span class="custom-check"></span><span>整理交通与住宿信息</span><small>预订</small></label>
+            <label class="check-row"><input type="checkbox" data-check="internet"><span class="custom-check"></span><span>准备网络与充电设备</span><small>装备</small></label>
+            <label class="check-row"><input type="checkbox" data-check="insurance"><span class="custom-check"></span><span>检查旅行保险</span><small>出行</small></label>
+            <label class="check-row"><input type="checkbox" data-check="cash"><span class="custom-check"></span><span>准备少量日元现金</span><small>出行</small></label>
+          </div>
+        </section>
+        <footer class="footer-note"><span class="footer-mark">✳</span><span>慢慢准备，期待相见。</span><span class="footer-year">2026</span></footer>
+      </main>
+
+      <nav class="bottom-nav" aria-label="页面导航">
+        <a class="nav-item active" href="#top"><span aria-hidden="true">⌂</span><small>首页</small></a>
+        <a class="nav-item" href="#itinerary"><span aria-hidden="true">▤</span><small>行程</small></a>
+        <a class="nav-item" href="#checklist"><span aria-hidden="true">☑</span><small>清单</small></a>
+      </nav>
+    </div>
+
+    <dialog id="planDialog">
+      <form id="planForm" method="dialog">
+        <div class="dialog-heading"><div><span class="kicker">ADD A PLAN</span><h2>记下新的安排</h2></div><button class="close-button" type="button" id="closeDialog" aria-label="关闭">×</button></div>
+        <label class="field-label" for="placeInput">目的地或安排</label>
+        <input id="placeInput" name="place" maxlength="60" placeholder="例如：抵达东京、去看雪景" required>
+        <label class="field-label" for="dateInput">日期 <span>选填</span></label>
+        <input id="dateInput" name="date" type="date">
+        <label class="field-label" for="noteInput">备注 <span>选填</span></label>
+        <textarea id="noteInput" name="note" rows="3" maxlength="160" placeholder="写下地址、时间，或想记住的小事"></textarea>
+        <button class="primary-button submit-button" type="submit">保存到行程 <span>↗</span></button>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

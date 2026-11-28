@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "冬日手帐 · 日本旅行",
+  "short_name": "冬日手帐",
+  "description": "为日本冬日旅行收进行程、目的地和出发清单。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f3ed",
+  "theme_color": "#f5f3ed",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
