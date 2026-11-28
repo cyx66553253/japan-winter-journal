@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./assets/lucky-travel-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-travel-180.png" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=25">
+    <link rel="stylesheet" href="./styles.css?v=40">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -31,6 +31,20 @@
       <section id="home" aria-label="首页"></section>
 
       <section id="itinerary" aria-label="行程" hidden>
+        <div class="trip-progress">
+          <div class="trip-progress-header">
+            <h2 class="trip-progress-status">
+              <span id="tripProgressDate"></span>
+              <strong id="tripProgressDay"></strong>
+            </h2>
+            <span class="trip-progress-demo" id="tripProgressDemo" hidden>本地模拟</span>
+          </div>
+          <div class="trip-progress-route" id="tripProgressRoute" role="progressbar" aria-label="行程进度" aria-valuenow="0">
+            <div class="trip-progress-track" aria-hidden="true"></div>
+            <ol class="trip-progress-stops" id="tripProgressStops" aria-hidden="true"></ol>
+            <img class="trip-progress-marker" src="./assets/lucky-run.png?v=40" alt="" width="68" height="34">
+          </div>
+        </div>
         <div class="day-list" id="dayList"></div>
       </section>
 
@@ -84,16 +98,49 @@
           <img class="day-cover" alt="" width="1200" height="800">
           <span class="banner-copy">
             <span class="day-date-label"></span>
-            <span class="day-title"></span>
+            <span class="day-city">
+              <span class="day-title"></span>
+              <small class="day-reading" lang="ja"></small>
+            </span>
           </span>
           <span class="banner-chevron" aria-hidden="true"></span>
         </summary>
         <div class="day-content">
-          <p class="empty-day">当天还没有活动安排。</p>
+          <p class="empty-day">当日无预约安排</p>
           <ul class="plan-list"></ul>
-          <div class="day-stay" hidden></div>
+          <div class="day-stay" role="group" aria-label="住宿" hidden>
+            <div>
+              <strong></strong>
+              <p></p>
+            </div>
+          </div>
         </div>
       </details>
+    </template>
+
+    <template id="itineraryIcons">
+      <svg class="plan-icon" data-category="flight" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2a2 2 0 0 1 2 2v5l6 4v2l-6-2v4l2 2v2l-4-1.5L8 21v-2l2-2v-4l-6 2v-2l6-4V4a2 2 0 0 1 2-2Z" transform="rotate(45 12 12)"></path>
+      </svg>
+      <svg class="plan-icon" data-category="dining" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 3v5a4 4 0 0 0 8 0V3M8 3v18m11-7h-4V9a6 6 0 0 1 4-6v18"></path>
+      </svg>
+      <svg class="plan-icon" data-category="salon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="6" cy="6" r="3"></circle>
+        <circle cx="6" cy="18" r="3"></circle>
+        <path d="m8.1 8.1 12.4 12.4M8.1 15.9 20.5 3.5"></path>
+      </svg>
+      <svg class="plan-icon" data-category="concert" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 17V5l11-2v12M9 8l11-2"></path>
+        <ellipse cx="6" cy="17" rx="3" ry="2"></ellipse>
+        <ellipse cx="17" cy="15" rx="3" ry="2"></ellipse>
+      </svg>
+      <svg class="plan-icon stay-icon" data-category="hotel" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 21h16M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M10 21v-5h4v5M10 7v5m4-5v5m-4-2.5h4"></path>
+      </svg>
+      <svg class="plan-icon stay-icon" data-category="onsen" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 14.5C3.1 15.2 2 16.2 2 17.3 2 19.4 6.5 21 12 21s10-1.6 10-3.7c0-1.1-1.1-2.1-3-2.8M7 15c0-2 2-2.5 2-4.5 0-1-.4-2-1.1-2.8M11 15c0-3 2.5-4.4 2.5-7 0-1.5-.5-3-1.6-4.5M15.5 15c0-2 2-2.5 2-4.5 0-1-.4-2-1.1-2.8"></path>
+      </svg>
     </template>
 
     <template id="flightGroupTemplate">
@@ -152,7 +199,7 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=24" defer></script>
-    <script src="./app.js?v=25" defer></script>
+    <script src="./trip-data.js?v=39" defer></script>
+    <script src="./app.js?v=38" defer></script>
   </body>
 </html>

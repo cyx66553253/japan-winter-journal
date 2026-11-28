@@ -61,11 +61,13 @@ const flightGroups = [
 ];
 
 const stays = {
-  tokyoStation: { name: "Karaksa Hotel Tokyo Station", dates: "11/29", amount: "$290.33" },
-  hakone: { name: "Setsugetsuka Hakone", dates: "11/30–12/01", amount: "$1,182.81" },
-  atami: { name: "Furuya Ryokan Atami", dates: "12/02–12/03", amount: "$2,149.02" },
-  tokyoNiwa: { name: "Hotel Niwa Tokyo", dates: "12/04–12/05", amount: "$858" }
+  tokyoStation: { name: "Karaksa Hotel Tokyo Station", category: "hotel", dates: "11/29", amount: "$290.33" },
+  hakone: { name: "Setsugetsuka Hakone", category: "onsen", dates: "11/30–12/01", amount: "$1,182.81" },
+  atami: { name: "Furuya Ryokan Atami", category: "onsen", dates: "12/02–12/03", amount: "$2,149.02" },
+  tokyoNiwa: { name: "Hotel Niwa Tokyo", category: "hotel", dates: "12/04–12/05", amount: "$858" }
 };
+
+const tripCityReadings = { 东京: "とうきょう", 箱根: "はこね", 热海: "あたみ" };
 
 const tripDays = [
   {
@@ -73,14 +75,17 @@ const tripDays = [
     city: "东京",
     cover: "tokyo-station",
     stay: stays.tokyoStation,
-    plans: [{ time: "18:00", place: "SUSHI YOSHIKAWA EBISU" }]
+    plans: [{
+      time: "18:00", place: "SUSHI YOSHIKAWA EBISU", category: "dining",
+      address: "東京都渋谷区恵比寿1-6-3 ゼネラル恵比寿イースト1階"
+    }]
   },
   {
     date: "2026-11-30",
     city: "箱根",
     cover: "hakone-ashi",
     stay: stays.hakone,
-    plans: [{ time: "12:00", place: "Hair" }]
+    plans: [{ time: "12:00", place: "Hair", category: "salon" }]
   },
   { date: "2026-12-01", city: "箱根", cover: "hakone-ashi", stay: stays.hakone },
   { date: "2026-12-02", city: "热海", cover: "atami-coast", stay: stays.atami },
@@ -91,18 +96,36 @@ const tripDays = [
     cover: "ginza-clock",
     stay: stays.tokyoNiwa,
     plans: [
-      { time: "18:00", place: "北海道 知梦仁 - 银座店" },
-      { time: "21:00", place: "Lond Ginza" }
+      {
+        time: "18:00", place: "北海道 知梦仁 - 银座店", category: "dining",
+        address: "東京都中央区銀座8-2-1 ニッタビル 3F"
+      },
+      {
+        time: "21:00", place: "Lond Ginza", category: "salon",
+        address: "東京都中央区銀座2-8-19 FPG links GINZA 2F"
+      }
     ]
   },
   {
     date: "2026-12-05",
     city: "东京",
-    cover: "tokyo-tower",
+    cover: "tokyo-dome-yoasobi",
     stay: stays.tokyoNiwa,
-    plans: [{ time: "10:00", place: "整体王院长" }]
+    plans: [
+      {
+        time: "10:00", place: "整体 王院長（セイタイ オウインチョウ）", category: "salon",
+        address: "東京都港区東麻布2丁目3-5 第一ビル4階"
+      },
+      {
+        time: "16:30", place: "YOASOBI 演唱会到场", category: "concert",
+        address: "東京ドーム（Tokyo Dome） · 東京都文京区後楽1-3-61"
+      },
+      {
+        time: "18:00", place: "YOASOBI 巡回演唱会「超惑星」开场", category: "concert"
+      }
+    ]
   },
-  { date: "2026-12-06", city: "东京出发", cover: "tokyo-departure" }
+  { date: "2026-12-06", city: "东京", cover: "tokyo-departure" }
 ];
 
 if (typeof module !== "undefined" && module.exports) {

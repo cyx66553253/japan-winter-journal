@@ -4,20 +4,33 @@ const pages = [...document.querySelectorAll(".page > section")];
 const navLinks = [...document.querySelectorAll(".nav-item")];
 const dayList = document.querySelector("#dayList");
 const dayTemplate = document.querySelector("#dayTemplate");
+const tripProgressRoute = document.querySelector("#tripProgressRoute");
+const tripProgressStops = document.querySelector("#tripProgressStops");
+const tripProgressDate = document.querySelector("#tripProgressDate");
+const tripProgressDay = document.querySelector("#tripProgressDay");
+const tripDayDuration = 24 * millisecondsPerHour;
+const tripDayStarts = tripDays.map(({ date }) => Date.parse(date + "T00:00:00" + flightAirports.NRT.utcOffset));
+const itineraryIcons = document.querySelector("#itineraryIcons").content;
 const installButton = document.querySelector("#installBtn");
 const flightPage = document.querySelector("#flights");
 const flightList = document.querySelector("#flightList");
 const expiredFlights = document.querySelector("#expiredFlights");
 const expiredTicketList = expiredFlights.querySelector(".ticket-list");
-const showExpiredPreview = ["localhost", "127.0.0.1"].includes(location.hostname)
-  && new URLSearchParams(location.search).get("preview") === "expired";
-const previewTimeOffset = showExpiredPreview ? Date.parse("2026-11-29T15:15:00+08:00") - Date.now() : 0;
+const localPreview = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? new URLSearchParams(location.search).get("preview") : null;
+const previewTimes = {
+  expired: Date.parse("2026-11-29T15:15:00+08:00"),
+  day3: tripDayStarts[2] + 12 * millisecondsPerHour
+};
+const previewTime = Object.hasOwn(previewTimes, localPreview) ? previewTimes[localPreview] : null;
+const previewTimeOffset = previewTime === null ? 0 : previewTime - Date.now();
 const calendarDateOptions = {
   month: "long",
   day: "numeric",
   weekday: "short"
 };
 const dateFormatter = new Intl.DateTimeFormat("zh-CN", calendarDateOptions);
+const tripDateFormatter = new Intl.DateTimeFormat("zh-CN", { ...calendarDateOptions, timeZone: "Asia/Tokyo" });
 const travelClocks = [...flightPage.querySelectorAll(".clock-city")].map((city) => {
   const time = city.querySelector(".clock-time");
   const timeZone = time.dataset.zone;
@@ -37,6 +50,7 @@ const travelClocks = [...flightPage.querySelectorAll(".clock-city")].map((city) 
 
 let installPrompt;
 let timeTimer;
+let displayedTripDayOffset;
 const departureCountdowns = [];
 const renderedFlights = [];
 
@@ -89,6 +103,34 @@ function updateFlightSections(timestamp) {
   }
 }
 
+function updateTripProgress(timestamp) {
+  const dayOffset = Math.floor((timestamp - tripDayStarts[0]) / tripDayDuration);
+  if (dayOffset === displayedTripDayOffset) return;
+  displayedTripDayOffset = dayOffset;
+
+  const currentDay = tripDayStarts.findIndex((start) => timestamp >= start && timestamp < start + tripDayDuration);
+  const pastDays = tripDayStarts.filter((start) => timestamp >= start + tripDayDuration).length;
+  const markerDay = currentDay >= 0 ? currentDay : Math.max(0, pastDays - 1);
+  const position = 100 * markerDay / Math.max(1, tripDays.length - 1);
+  tripProgressRoute.style.setProperty("--trip-position", `${position}%`);
+  tripProgressRoute.setAttribute("aria-valuenow", Math.round(position));
+  tripProgressRoute.classList.toggle("trip-progress-route--running", currentDay >= 0);
+
+  const date = tripDateFormatter.format(timestamp).replace(/(周.)$/u, " ($1)");
+  const day = pastDays === tripDays.length ? "ENDED" : `DAY ${Math.max(currentDay + 1, pastDays)}`;
+  tripProgressDate.textContent = date;
+  tripProgressDay.textContent = day;
+  tripProgressRoute.setAttribute("aria-valuetext", `${date} ${day}`);
+
+  tripDayStarts.forEach((start, index) => {
+    const past = timestamp >= start + tripDayDuration;
+    dayList.children[index].classList.toggle("day-card--past", past);
+    const stop = tripProgressStops.children[index];
+    stop.classList.toggle("trip-stop--past", past);
+    stop.classList.toggle("trip-stop--today", index === currentDay);
+  });
+}
+
 function renderDepartureGate(flight, gate) {
   const hasGate = typeof gate === "string" && gate.length > 0;
   flight.gateValue.textContent = hasGate ? gate : "待定";
@@ -126,7 +168,7 @@ async function loadDepartureGate(flight, checkpoint) {
 }
 
 function updateDepartureGates(timestamp) {
-  if (showExpiredPreview || location.protocol !== "https:") return;
+  if (previewTime !== null || location.protocol !== "https:") return;
 
   for (const flight of renderedFlights) {
     const checkpoint = flightGateCheckpoint(flight.departureAt - timestamp);
@@ -144,6 +186,7 @@ function updateTimeDisplays() {
 
   const timestamp = Date.now() + previewTimeOffset;
   const now = new Date(timestamp);
+  if (location.hash === "#itinerary") updateTripProgress(timestamp);
   if (!flightPage.hidden) {
     for (const clock of travelClocks) {
       renderClockReading(clock, now);
@@ -225,40 +268,37 @@ function createPlanRow(plan) {
   const row = document.createElement("li");
   row.className = "plan-row";
 
-  const time = document.createElement("span");
+  const time = document.createElement("time");
   time.className = "plan-time";
-  if (plan.flight) {
-    const departure = document.createElement("time");
-    departure.dateTime = plan.departureDateTime;
-    departure.textContent = plan.flight.depart;
-    time.append(departure, createDepartureCountdown(plan.departureDateTime), "–" + plan.flight.arrive);
-  } else {
-    time.textContent = plan.time;
-  }
+  time.dateTime = plan.dateTime ?? plan.time;
+  time.textContent = plan.time;
+  row.append(time);
 
-  const title = document.createElement(plan.href ? "a" : "strong");
+  const icon = itineraryIcons.querySelector(`[data-category="${plan.category}"]`);
+  if (icon) row.append(icon.cloneNode(true));
+
+  const title = document.createElement("strong");
   title.className = "plan-title";
   title.textContent = plan.place;
-  if (plan.href) title.href = plan.href;
+  row.append(title);
 
-  row.append(time, title);
+  if (plan.address) {
+    const address = document.createElement("span");
+    address.className = "plan-address";
+    address.lang = "ja";
+    address.textContent = plan.address;
+    row.append(address);
+  }
+
   return row;
 }
 
 function renderStay(card, stay) {
   const section = card.querySelector(".day-stay");
-  const label = document.createElement("span");
-  label.className = "stay-label";
-  label.textContent = "住宿";
-
-  const details = document.createElement("div");
-  const hotel = document.createElement("strong");
-  hotel.textContent = stay.name;
-  const price = document.createElement("p");
-  price.textContent = stay.dates + " · " + stay.amount;
-  details.append(hotel, price);
-
-  section.append(label, details);
+  const icon = itineraryIcons.querySelector(`[data-category="${stay.category ?? "onsen"}"]`);
+  section.prepend(icon.cloneNode(true));
+  section.querySelector("strong").textContent = stay.name;
+  section.querySelector("p").textContent = stay.dates;
   section.hidden = false;
 }
 
@@ -271,13 +311,19 @@ function appendDay(day, dayIndex) {
   const dayDate = formatDate(day.date).replace(/(周.)$/u, " ($1)");
   card.querySelector(".day-date-label").textContent = `${dayDate} DAY ${dayIndex + 1}`;
   card.querySelector(".day-title").textContent = day.city;
+  card.querySelector(".day-reading").textContent = tripCityReadings[day.city] ?? "";
+
+  const stop = document.createElement("li");
+  stop.className = "trip-stop";
+  stop.textContent = dayIndex + 1;
+  tripProgressStops.append(stop);
 
   const flights = flightByDate.get(day.date)?.flights || [];
   const flightPlans = flights.map((flight) => ({
-    flight,
-    departureDateTime: flightDepartureDateTime(day.date, flight),
+    time: flight.depart,
+    dateTime: flightDepartureDateTime(day.date, flight),
     place: flight.airline + " " + flight.number,
-    href: "#flights"
+    category: "flight"
   }));
   const plans = [...flightPlans, ...(day.plans || [])];
   card.querySelector(".empty-day").hidden = plans.length > 0;
@@ -372,7 +418,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 
 tripDays.forEach(appendDay);
 renderFlights();
-document.querySelector("#flightDemoNote").hidden = !showExpiredPreview;
+document.querySelector("#tripProgressDemo").hidden = previewTime === null;
+document.querySelector("#flightDemoNote").hidden = previewTime === null;
 setupViewport();
 document.addEventListener("visibilitychange", updateTimeDisplays);
 window.addEventListener("hashchange", syncPage);

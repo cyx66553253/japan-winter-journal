@@ -1,20 +1,22 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v25";
+const CACHE_NAME = CACHE_PREFIX + "v40";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=25",
-  "./app.js?v=25",
-  "./trip-data.js?v=24",
+  "./styles.css?v=40",
+  "./app.js?v=38",
+  "./trip-data.js?v=39",
   "./manifest.webmanifest",
   "./assets/lucky-travel-180.png",
   "./assets/lucky-travel-192.png",
   "./assets/lucky-travel-512.png",
+  "./assets/lucky-run.png?v=40",
   "./assets/tokyo-station.jpg",
   "./assets/hakone-ashi.jpg",
   "./assets/atami-coast.jpg",
   "./assets/ginza-clock.jpg",
   "./assets/tokyo-tower.jpg",
+  "./assets/tokyo-dome-yoasobi.jpg",
   "./assets/tokyo-departure.jpg",
   "./assets/singapore-clock.jpg"
 ];
