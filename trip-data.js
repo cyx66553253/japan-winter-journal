@@ -16,7 +16,7 @@ const flightAirports = {
   }
 };
 
-const flightGateCheckpoints = [2, 4, 12, 24];
+const flightGateCheckpoints = [1, 1.5, 2, 4, 12, 24];
 const millisecondsPerHour = 3_600_000;
 
 function flightGateCheckpoint(timeUntilDeparture) {

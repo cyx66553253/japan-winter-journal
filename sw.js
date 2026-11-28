@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "winter-journal-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v96";
+const CACHE_NAME = CACHE_PREFIX + "v97";
 const EXPLORE_PHOTO_PREFIX = new URL("./assets/explore-", self.location.href).pathname;
 const COMPANIONS_API = new URL("./api/companions", self.location.href).pathname;
 const APP_SHELL = [
@@ -10,7 +10,7 @@ const APP_SHELL = [
   "./companions.js?v=76",
   "./assets/leaflet-1.9.4.css",
   "./assets/leaflet-1.9.4.js",
-  "./trip-data.js?v=95",
+  "./trip-data.js?v=97",
   "./manifest.webmanifest?v=76",
   "./assets/lucky-globe-180.png?v=76",
   "./assets/lucky-globe-192.png?v=76",
