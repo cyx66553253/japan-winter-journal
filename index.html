@@ -10,7 +10,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./assets/lucky-icon-192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="./assets/lucky-icon-180.png" sizes="180x180">
-    <link rel="stylesheet" href="./styles.css?v=16">
+    <link rel="stylesheet" href="./styles.css?v=19">
     <title>喵家旅行 · 2026日本DEC</title>
   </head>
   <body>
@@ -35,17 +35,29 @@
       </section>
 
       <section id="flights" aria-label="航班" hidden>
+        <p class="flight-demo-note" id="flightDemoNote" hidden>模拟时间 · 本地演示</p>
         <div class="travel-clock" role="group" aria-label="新加坡和日本当前时间">
           <div class="clock-city">
-            <span class="clock-label" aria-hidden="true">新加坡</span>
-            <time data-zone="Asia/Singapore" data-label="新加坡时间"></time>
+            <div class="clock-caption" aria-hidden="true">
+              <span class="clock-label">新加坡</span>
+              <span class="clock-date"></span>
+            </div>
+            <time class="clock-time" data-zone="Asia/Singapore" data-label="新加坡时间"></time>
           </div>
           <div class="clock-city">
-            <span class="clock-label" aria-hidden="true">日本</span>
-            <time data-zone="Asia/Tokyo" data-label="日本时间"></time>
+            <div class="clock-caption" aria-hidden="true">
+              <span class="clock-label">日本</span>
+              <span class="clock-date"></span>
+            </div>
+            <time class="clock-time" data-zone="Asia/Tokyo" data-label="日本时间"></time>
           </div>
         </div>
-        <div class="flight-list" id="flightList"></div>
+        <div class="flight-list" id="flightList">
+          <section class="flight-group expired-flights" id="expiredFlights" aria-labelledby="expiredFlightsTitle" hidden>
+            <h2 class="flight-group-title" id="expiredFlightsTitle">已过期</h2>
+            <div class="ticket-list"></div>
+          </section>
+        </div>
       </section>
     </main>
 
@@ -65,16 +77,6 @@
         </a>
       </div>
     </nav>
-
-    <template id="clockReadoutTemplate">
-      <span class="clock-readout" aria-hidden="true">
-        <span class="clock-digit-pair"></span>
-        <span class="clock-colon"></span>
-        <span class="clock-digit-pair"></span>
-        <span class="clock-colon clock-colon--small"></span>
-        <span class="clock-digit-pair clock-digit-pair--seconds"></span>
-      </span>
-    </template>
 
     <template id="dayTemplate">
       <details class="day-card">
@@ -108,7 +110,10 @@
             <span class="ticket-airline"></span>
             <strong class="ticket-number"></strong>
           </h3>
-          <span class="ticket-direction"></span>
+          <div class="ticket-meta">
+            <time class="ticket-expired-date" hidden></time>
+            <span class="ticket-direction"></span>
+          </div>
         </header>
         <div class="ticket-content">
           <div class="ticket-codes" aria-label="起飞与抵达机场代码">
@@ -131,6 +136,7 @@
               <strong class="airport-city"></strong>
               <span class="airport-name"></span>
               <span class="airport-terminal"></span>
+              <span class="airport-gate" hidden></span>
             </div>
             <div class="ticket-destination">
               <strong class="airport-city"></strong>
@@ -142,7 +148,7 @@
       </article>
     </template>
 
-    <script src="./trip-data.js?v=14" defer></script>
-    <script src="./app.js?v=16" defer></script>
+    <script src="./trip-data.js?v=20" defer></script>
+    <script src="./app.js?v=20" defer></script>
   </body>
 </html>

@@ -16,6 +16,18 @@ const flightAirports = {
   }
 };
 
+const flightGateCheckpoints = [4, 12, 24];
+const millisecondsPerHour = 3_600_000;
+
+function flightGateCheckpoint(timeUntilDeparture) {
+  if (timeUntilDeparture <= 0) return null;
+  return flightGateCheckpoints.find((hours) => timeUntilDeparture <= hours * millisecondsPerHour) ?? null;
+}
+
+function flightDepartureDateTime(date, flight) {
+  return date + "T" + flight.depart + ":00" + flightAirports[flight.origin].utcOffset;
+}
+
 const flightGroups = [
   {
     date: "2026-11-29",
@@ -92,3 +104,13 @@ const tripDays = [
   },
   { date: "2026-12-06", city: "东京出发", cover: "tokyo-departure" }
 ];
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    flightGroups,
+    flightGateCheckpoints,
+    flightGateCheckpoint,
+    flightDepartureDateTime,
+    millisecondsPerHour
+  };
+}

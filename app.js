@@ -6,72 +6,47 @@ const dayList = document.querySelector("#dayList");
 const dayTemplate = document.querySelector("#dayTemplate");
 const installButton = document.querySelector("#installBtn");
 const flightPage = document.querySelector("#flights");
-const clockReadoutTemplate = document.querySelector("#clockReadoutTemplate");
-const clockDigitPatterns = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
-const travelClocks = [...flightPage.querySelectorAll(".travel-clock time")].map((element) => ({
-  element,
-  digits: createClockReadout(element),
-  formatter: new Intl.DateTimeFormat("en-GB", {
-    timeZone: element.dataset.zone,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23"
-  })
-}));
-const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
+const flightList = document.querySelector("#flightList");
+const expiredFlights = document.querySelector("#expiredFlights");
+const expiredTicketList = expiredFlights.querySelector(".ticket-list");
+const showExpiredPreview = ["localhost", "127.0.0.1"].includes(location.hostname)
+  && new URLSearchParams(location.search).get("preview") === "expired";
+const previewTimeOffset = showExpiredPreview ? Date.parse("2026-11-29T15:15:00+08:00") - Date.now() : 0;
+const calendarDateOptions = {
   month: "long",
   day: "numeric",
   weekday: "short"
+};
+const dateFormatter = new Intl.DateTimeFormat("zh-CN", calendarDateOptions);
+const travelClocks = [...flightPage.querySelectorAll(".clock-city")].map((city) => {
+  const time = city.querySelector(".clock-time");
+  const timeZone = time.dataset.zone;
+  return {
+    time,
+    date: city.querySelector(".clock-date"),
+    timeFormatter: new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }),
+    dateFormatter: new Intl.DateTimeFormat("zh-CN", { ...calendarDateOptions, timeZone })
+  };
 });
 
 let installPrompt;
 let timeTimer;
 const departureCountdowns = [];
+const renderedFlights = [];
 
-function createClockReadout(element) {
-  const readout = clockReadoutTemplate.content.firstElementChild.cloneNode(true);
-  const digits = [];
-
-  for (const pair of readout.querySelectorAll(".clock-digit-pair")) {
-    for (let index = 0; index < 2; index++) {
-      const digit = document.createElement("span");
-      digit.className = "clock-digit";
-      for (const name of "abcdefg") {
-        const segment = document.createElement("span");
-        segment.className = "clock-segment";
-        segment.dataset.segment = name;
-        digit.append(segment);
-      }
-      pair.append(digit);
-      digits.push(digit);
-    }
-  }
-
-  element.append(readout);
-  return digits;
-}
-
-function renderClockReading({ element, digits }, reading) {
-  const values = reading.replaceAll(":", "");
-  for (let index = 0; index < digits.length; index++) {
-    const digit = digits[index];
-    const value = values[index];
-    if (digit.dataset.value === value) continue;
-
-    digit.dataset.value = value;
-    const litSegments = clockDigitPatterns[Number(value)];
-    for (const segment of digit.children) {
-      segment.classList.toggle("is-lit", litSegments.includes(segment.dataset.segment));
-    }
-  }
-
-  element.dateTime = reading;
-  element.setAttribute("aria-label", element.dataset.label + " " + reading);
-}
-
-function flightDepartureDateTime(date, flight) {
-  return date + "T" + flight.depart + ":00" + flightAirports[flight.origin].utcOffset;
+function renderClockReading(clock, now) {
+  const localDate = clock.dateFormatter.format(now).replace("日周", "日 周");
+  const localTime = clock.timeFormatter.format(now);
+  if (clock.date.textContent !== localDate) clock.date.textContent = localDate;
+  clock.time.textContent = localTime;
+  clock.time.dateTime = localTime;
+  clock.time.setAttribute("aria-label", clock.time.dataset.label + " " + localDate + " " + localTime);
 }
 
 function createDepartureCountdown(dateTime) {
@@ -98,18 +73,85 @@ function formatDepartureCountdown(milliseconds) {
   return "（" + parts.join("") + "后）";
 }
 
+function updateFlightSections(timestamp) {
+  const listFor = (flight) => flight.departureAt <= timestamp ? expiredTicketList : flight.activeList;
+  if (!renderedFlights.some((flight) => flight.ticket.parentElement !== listFor(flight))) return;
+
+  // Append in itinerary order so section placement is deterministic even if the device clock changes.
+  for (const flight of renderedFlights) {
+    const list = listFor(flight);
+    flight.expiredDate.hidden = list !== expiredTicketList;
+    list.append(flight.ticket);
+  }
+
+  for (const section of flightList.children) {
+    section.hidden = section.querySelector(".ticket-list").childElementCount === 0;
+  }
+}
+
+function renderDepartureGate(flight, gate) {
+  const hasGate = typeof gate === "string" && gate.length > 0;
+  flight.gateLabel.textContent = hasGate ? "登机口 " + gate : "";
+  flight.gateLabel.hidden = !hasGate;
+}
+
+async function loadDepartureGate(flight, checkpoint) {
+  const cacheKey = "flight-gate-v1:" + flight.date + ":" + flight.number + ":" + checkpoint;
+  try {
+    const cached = localStorage.getItem(cacheKey);
+    if (cached !== null) {
+      renderDepartureGate(flight, JSON.parse(cached).gate);
+      return;
+    }
+  } catch {
+    // The shared CDN cache still works if browser storage is unavailable.
+  }
+
+  const query = new URLSearchParams({ flight: flight.number, date: flight.date, checkpoint: String(checkpoint) });
+  try {
+    const response = await fetch("./api/flight-status?" + query, { signal: AbortSignal.timeout(9_000) });
+    if (!response.ok) return;
+    const { status, gate } = await response.json();
+    if (status !== "ok" && status !== "unavailable") return;
+    if (flight.gateCheckpoint === checkpoint) renderDepartureGate(flight, gate);
+
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify({ gate }));
+    } catch {
+      // Reading the trip does not depend on storage permissions.
+    }
+  } catch {
+    // The rest of each flight card is already available offline.
+  }
+}
+
+function updateDepartureGates(timestamp) {
+  if (showExpiredPreview || location.protocol !== "https:") return;
+
+  for (const flight of renderedFlights) {
+    const checkpoint = flightGateCheckpoint(flight.departureAt - timestamp);
+    if (flight.gateCheckpoint === checkpoint) continue;
+
+    flight.gateCheckpoint = checkpoint;
+    renderDepartureGate(flight, null);
+    if (checkpoint !== null) void loadDepartureGate(flight, checkpoint);
+  }
+}
+
 function updateTimeDisplays() {
   clearTimeout(timeTimer);
   if (document.hidden || (flightPage.hidden && location.hash !== "#itinerary")) return;
 
-  const now = new Date();
+  const timestamp = Date.now() + previewTimeOffset;
+  const now = new Date(timestamp);
   if (!flightPage.hidden) {
     for (const clock of travelClocks) {
-      renderClockReading(clock, clock.formatter.format(now));
+      renderClockReading(clock, now);
     }
+    updateFlightSections(timestamp);
+    updateDepartureGates(timestamp);
   }
 
-  const timestamp = now.getTime();
   for (const { element, departureAt } of departureCountdowns) {
     const label = formatDepartureCountdown(departureAt - timestamp);
     if (label === element.textContent) continue;
@@ -255,7 +297,6 @@ function renderAirport(ticket, side, code, terminal) {
 }
 
 function renderFlights() {
-  const flightList = document.querySelector("#flightList");
   const groupTemplate = document.querySelector("#flightGroupTemplate");
   const ticketTemplate = document.querySelector("#flightTemplate");
 
@@ -278,9 +319,10 @@ function renderFlights() {
       ticket.querySelector(".ticket-direction").textContent = group.label + " · " + group.direction;
 
       const departure = ticket.querySelector(".ticket-depart");
-      departure.dateTime = flightDepartureDateTime(group.date, flight);
+      const departureDateTime = flightDepartureDateTime(group.date, flight);
+      departure.dateTime = departureDateTime;
       departure.textContent = flight.depart;
-      departure.after(createDepartureCountdown(departure.dateTime));
+      departure.after(createDepartureCountdown(departureDateTime));
       const arrival = ticket.querySelector(".ticket-arrive");
       arrival.dateTime = flight.arrive;
       arrival.textContent = flight.arrive;
@@ -288,10 +330,23 @@ function renderFlights() {
       renderAirport(ticket, "origin", flight.origin, flight.departureTerminal);
       renderAirport(ticket, "destination", flight.destination, flight.arrivalTerminal);
 
+      const expiredDate = ticket.querySelector(".ticket-expired-date");
+      expiredDate.dateTime = group.date;
+      expiredDate.textContent = flightDate;
+      renderedFlights.push({
+        ticket,
+        expiredDate,
+        date: group.date,
+        number: flight.number,
+        gateLabel: ticket.querySelector(".airport-gate"),
+        gateCheckpoint: null,
+        activeList: tickets,
+        departureAt: Date.parse(departureDateTime)
+      });
       tickets.append(ticket);
     }
 
-    flightList.append(section);
+    flightList.insertBefore(section, expiredFlights);
   }
 }
 
@@ -316,6 +371,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 
 tripDays.forEach(appendDay);
 renderFlights();
+document.querySelector("#flightDemoNote").hidden = !showExpiredPreview;
 setupViewport();
 document.addEventListener("visibilitychange", updateTimeDisplays);
 window.addEventListener("hashchange", syncPage);

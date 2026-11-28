@@ -212,6 +212,11 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
 .day-stay p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
 
 #flights { padding-top: 16px; }
+.flight-demo-note {
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .travel-clock {
   position: relative;
   isolation: isolate;
@@ -254,62 +259,28 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
   padding: 9px clamp(11px, 3.5vw, 20px);
   color: #fff;
 }
-.clock-label {
+.clock-caption {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 9px;
   color: #edf4fc;
   font-size: 11px;
-  font-weight: 550;
-  letter-spacing: .08em;
+  line-height: 1.2;
 }
-.clock-readout {
-  --digit-height: clamp(23px, 5vw, 28px);
-  --seconds-height: clamp(16px, 3.5vw, 19px);
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 4px;
+.clock-label { font-weight: 650; }
+.clock-date { color: #e2edf8; white-space: nowrap; }
+.clock-time {
+  display: block;
   color: #fff;
-  filter: drop-shadow(0 0 4px #b3dbff40);
-}
-.clock-digit-pair { display: flex; gap: 3px; }
-.clock-digit-pair--seconds { --digit-height: var(--seconds-height); color: #dce9f9; }
-.clock-digit {
-  --stroke: 2.5px;
-  position: relative;
-  width: calc(var(--digit-height) * .55);
-  height: var(--digit-height);
-}
-.clock-digit-pair--seconds .clock-digit { --stroke: 2px; }
-.clock-segment { position: absolute; opacity: .12; background: currentColor; }
-.clock-segment.is-lit { opacity: 1; }
-.clock-segment:is([data-segment="a"], [data-segment="d"], [data-segment="g"]) {
-  inset-inline: var(--stroke);
-  height: var(--stroke);
-  clip-path: polygon(0 50%, 17% 0, 83% 0, 100% 50%, 83% 100%, 17% 100%);
-}
-.clock-segment[data-segment="a"] { top: 0; }
-.clock-segment[data-segment="d"] { bottom: 0; }
-.clock-segment[data-segment="g"] { top: 50%; transform: translateY(-50%); }
-.clock-segment:is([data-segment="b"], [data-segment="c"], [data-segment="e"], [data-segment="f"]) {
-  width: var(--stroke);
-  height: calc(50% - var(--stroke));
-  clip-path: polygon(50% 0, 100% 17%, 100% 83%, 50% 100%, 0 83%, 0 17%);
-}
-.clock-segment:is([data-segment="b"], [data-segment="c"]) { right: 0; }
-.clock-segment:is([data-segment="e"], [data-segment="f"]) { left: 0; }
-.clock-segment:is([data-segment="b"], [data-segment="f"]) { top: calc(var(--stroke) * .75); }
-.clock-segment:is([data-segment="c"], [data-segment="e"]) { bottom: calc(var(--stroke) * .75); }
-.clock-colon {
-  display: grid;
-  align-content: center;
-  gap: 6px;
-  height: var(--digit-height);
-}
-.clock-colon--small { gap: 4px; height: var(--seconds-height); color: #dce9f9; }
-.clock-colon::before, .clock-colon::after {
-  width: 2px;
-  height: 2px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
+  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: clamp(21px, 5vw, 29px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+  text-shadow: 0 1px 8px #101e34a8;
+  white-space: nowrap;
 }
 
 .flight-list { gap: 22px; padding-top: 15px; }
@@ -320,11 +291,24 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
   font-weight: 400;
 }
 .ticket-list { display: grid; gap: 16px; }
+.expired-flights { padding-top: 12px; border-top: 1px solid var(--line); }
 .flight-ticket {
   --ticket-accent: #3c6482;
   --ticket-tint: #f4f8fc;
   --ticket-track: #a2baca;
   overflow: hidden;
+}
+.expired-flights .flight-ticket {
+  position: relative;
+  filter: saturate(.24);
+  box-shadow: 0 4px 12px rgba(30, 47, 70, .03);
+}
+.expired-flights .flight-ticket::after {
+  position: absolute;
+  inset: 0;
+  background: rgba(246, 247, 249, .38);
+  pointer-events: none;
+  content: "";
 }
 .flight-ticket[data-theme="gba"] {
   --ticket-accent: #096875;
@@ -379,7 +363,13 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
   font-variant-numeric: tabular-nums;
   letter-spacing: .035em;
 }
-.ticket-direction {
+.ticket-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+.ticket-direction, .ticket-expired-date {
   color: #f2f5fa;
   font-size: 12px;
   font-weight: 500;
@@ -441,6 +431,8 @@ a.plan-title { color: #395c80; text-decoration: underline; text-underline-offset
 .ticket-airports { margin-top: 7px; }
 .airport-city { font-size: 15px; }
 .airport-name, .airport-terminal { color: var(--muted); font-size: 13px; }
+.airport-gate { color: var(--ticket-accent); font-size: 13px; font-weight: 650; }
+.expired-flights .airport-gate { display: none; }
 
 .bottom-nav {
   padding-bottom: env(safe-area-inset-bottom);
